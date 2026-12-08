@@ -552,8 +552,15 @@ img {
   color: rgba(255, 249, 240, 0.92);
 }
 
-.hero-cta {
+.hero-actions {
   margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.hero-cta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -570,6 +577,15 @@ img {
 .hero-cta:hover {
   background: var(--gold-hover);
   transform: translateY(-1px);
+}
+
+.hero-cta-secondary {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--brown-dark);
+}
+
+.hero-cta-secondary:hover {
+  background: #ffffff;
 }
 
 /* Section Headers */

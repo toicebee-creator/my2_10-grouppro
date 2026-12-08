@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,6 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div class="app-shell">
     <!-- ===== Sidebar Navigation ===== -->
@@ -18,10 +20,14 @@
               <circle cx="24" cy="27" r="18" fill="#F4A836" />
               <circle cx="24" cy="27" r="14.5" fill="#FFFDF9" stroke="#3A2516" stroke-width="2" />
               <!-- Chef hat -->
-              <path d="M13 18c-3.5 0-6-2.4-6-5.5 0-2.6 1.8-4.8 4.4-5.3C12.5 4.2 15.6 2 19.5 2c1.8 0 3.5.5 4.5 1.4C25 2.5 26.7 2 28.5 2c3.9 0 7 2.2 8.1 5.2 2.6.5 4.4 2.7 4.4 5.3 0 3.1-2.5 5.5-6 5.5H13z" fill="#FFFFFF" stroke="#3A2516" stroke-width="2" stroke-linejoin="round" />
-              <rect x="14" y="17.5" width="20" height="4.5" rx="1.5" fill="#FCE6C2" stroke="#3A2516" stroke-width="1.8" />
+              <path
+                d="M13 18c-3.5 0-6-2.4-6-5.5 0-2.6 1.8-4.8 4.4-5.3C12.5 4.2 15.6 2 19.5 2c1.8 0 3.5.5 4.5 1.4C25 2.5 26.7 2 28.5 2c3.9 0 7 2.2 8.1 5.2 2.6.5 4.4 2.7 4.4 5.3 0 3.1-2.5 5.5-6 5.5H13z"
+                fill="#FFFFFF" stroke="#3A2516" stroke-width="2" stroke-linejoin="round" />
+              <rect x="14" y="17.5" width="20" height="4.5" rx="1.5" fill="#FCE6C2" stroke="#3A2516"
+                stroke-width="1.8" />
               <!-- Fork -->
-              <path d="M18.5 24v5.5c0 1.4 1 2.4 2 2.4V38M16.5 24v4M20.5 24v4" stroke="#3A2516" stroke-width="2" stroke-linecap="round" />
+              <path d="M18.5 24v5.5c0 1.4 1 2.4 2 2.4V38M16.5 24v4M20.5 24v4" stroke="#3A2516" stroke-width="2"
+                stroke-linecap="round" />
               <!-- Spoon -->
               <ellipse cx="29" cy="27.2" rx="2.7" ry="3.6" fill="#F4C43F" stroke="#3A2516" stroke-width="1.8" />
               <path d="M29 31v7" stroke="#3A2516" stroke-width="2" stroke-linecap="round" />
@@ -35,7 +41,8 @@
 
         <nav class="nav-menu" aria-label="เมนูหลัก">
           <button class="nav-item active" data-view="home">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
               <path d="M3 10.5L12 3l9 7.5" />
               <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
             </svg>
@@ -43,7 +50,8 @@
           </button>
 
           <button class="nav-item" data-view="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" />
             </svg>
@@ -51,7 +59,8 @@
           </button>
 
           <button class="nav-item" data-view="map">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
               <path d="M12 21s-6-5.3-6-10.5A6 6 0 1 1 18 10.5C18 15.7 12 21 12 21z" />
               <circle cx="12" cy="10.5" r="2.2" />
             </svg>
@@ -59,7 +68,8 @@
           </button>
 
           <button class="nav-item" id="navAddRestaurant">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
               <circle cx="12" cy="12" r="9" />
               <path d="M12 8v8M8 12h8" />
             </svg>
@@ -67,17 +77,21 @@
           </button>
 
           <button class="nav-item" data-view="reviews">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <polygon
+                points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3" />
             </svg>
             <span>รีวิวของฉัน</span>
             <span class="nav-badge" id="myReviewsBadge">2</span>
           </button>
 
           <button class="nav-item" data-view="settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
               <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
             <span>ตั้งค่า</span>
           </button>
@@ -89,12 +103,15 @@
         <div class="sidebar-promo-cloche" aria-hidden="true">
           <svg viewBox="0 0 110 86" fill="none">
             <!-- Tiny floating hearts -->
-            <path d="M84 22c0-2.2 1.8-3.5 3.4-2.1 1.6-1.4 3.4-.1 3.4 2.1 0 2.5-3.4 4.6-3.4 4.6S84 24.5 84 22z" fill="#E88D72" />
-            <path d="M25 25c0-1.7 1.3-2.7 2.5-1.6 1.2-1.1 2.5-.1 2.5 1.6 0 1.9-2.5 3.4-2.5 3.4S25 26.9 25 25z" fill="#F4C43F" />
+            <path d="M84 22c0-2.2 1.8-3.5 3.4-2.1 1.6-1.4 3.4-.1 3.4 2.1 0 2.5-3.4 4.6-3.4 4.6S84 24.5 84 22z"
+              fill="#E88D72" />
+            <path d="M25 25c0-1.7 1.3-2.7 2.5-1.6 1.2-1.1 2.5-.1 2.5 1.6 0 1.9-2.5 3.4-2.5 3.4S25 26.9 25 25z"
+              fill="#F4C43F" />
             <!-- Handle -->
             <circle cx="55" cy="21" r="4.5" fill="#B6BDC4" stroke="#5A534C" stroke-width="1.8" />
             <!-- Cloche dome -->
-            <path d="M22 57c0-18.5 14.8-32 33-32s33 13.5 33 32H22z" fill="url(#clocheGrad)" stroke="#5A534C" stroke-width="2" />
+            <path d="M22 57c0-18.5 14.8-32 33-32s33 13.5 33 32H22z" fill="url(#clocheGrad)" stroke="#5A534C"
+              stroke-width="2" />
             <path d="M32 49c3-11 11-18 21-20" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7" />
             <!-- Tray base -->
             <ellipse cx="55" cy="59" rx="39" ry="5.5" fill="#9FA7AF" stroke="#5A534C" stroke-width="1.8" />
@@ -125,35 +142,35 @@
       <!-- Top Header Bar -->
       <header class="top-header">
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="เปิดเมนู">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
 
         <div class="header-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
           </svg>
-          <input
-            type="text"
-            id="globalSearchInput"
-            placeholder="ค้นหาร้านอาหาร... เช่น ชื่อร้าน, ประเภทอาหาร"
-            autocomplete="off"
-          />
+          <input type="text" id="globalSearchInput" placeholder="ค้นหาร้านอาหาร... เช่น ชื่อร้าน, ประเภทอาหาร"
+            autocomplete="off" />
           <button class="clear-search-btn" id="clearSearchBtn" aria-label="ล้างคำค้นหา">×</button>
         </div>
 
         <div class="header-actions">
           <button class="location-pill" id="locationPillBtn" title="เปลี่ยนตำแหน่งของคุณ">
             <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+              <path
+                d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
             </svg>
             <span id="currentLocationText">ตำแหน่งของคุณ</span>
           </button>
 
           <button class="icon-btn" id="notifBtn" aria-label="การแจ้งเตือน">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
@@ -166,113 +183,125 @@
                 <circle cx="20" cy="20" r="20" fill="#F2DEC6" />
                 <path d="M8 38c1.5-7 6-10 12-10s10.5 3 12 10" fill="#D4844A" />
                 <circle cx="20" cy="17" r="7.5" fill="#FAD2B4" />
-                <path d="M12.5 16c0-5 3.5-8.5 7.5-8.5s7.5 3.5 7.5 8.5c-1.8-2-4.5-3-7.5-3s-5.7 1-7.5 3z" fill="#3A2516" />
-                <circle cx="17.5" cy="17.5" r="1" fill="#3A2516" />
-                <circle cx="22.5" cy="17.5" r="1" fill="#3A2516" />
-                <path d="M18 20.5c1.2 1 2.8 1 4 0" stroke="#A65E46" stroke-width="1.4" stroke-linecap="round" />
+                <path d="M12.5 16c0-5 3.5-8.5 7.5-8.5s7.5 3.5 7.5 8.5c-1.8-2-4.5-3-7.5-3s-5.7 1-7.5 3z"
+                  fill="#4A2E1A" />
               </svg>
             </div>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <path d="M6 9l6 6 6-6" />
-            </svg>
           </button>
 
           <!-- Location Popover -->
           <div class="header-popover" id="locationPopover">
             <h4>
-              <span>เลือกตำแหน่งของคุณ</span>
-              <button type="button" class="pin-pick-btn" id="detectGpsBtn">จับ GPS จริง</button>
+              <span>เลือกตำแหน่ง / จังหวัด</span>
+              <button type="button" id="detectGpsBtn" style="font-size:11.5px;color:var(--blue-gps);font-weight:600">
+                📍 ใช้ GPS จริง
+              </button>
             </h4>
             <div class="popover-list" id="districtOptions"></div>
           </div>
 
-          <!-- Notifications Popover -->
+          <!-- Notification Popover -->
           <div class="header-popover" id="notifPopover">
             <h4>
-              <span>แจ้งเตือนร้านใกล้คุณ</span>
-              <button type="button" style="font-size:11px;color:var(--brown-mid)" id="markReadBtn">อ่านแล้ว</button>
+              <span>การแจ้งเตือน</span>
+              <button type="button" id="markReadBtn" style="font-size:11.5px;color:var(--brown-mid);font-weight:600">
+                อ่านทั้งหมด
+              </button>
             </h4>
             <div class="popover-list">
-              <button class="popover-item" data-open-id="rest-4">
-                <span>🔥</span>
-                <div><strong>ร้านครัวบ้านนา</strong> ได้คะแนน 4.7 ดาว ห่างจากคุณเพียง 0.8 กม.</div>
-              </button>
-              <button class="popover-item" data-open-id="rest-1">
+              <button type="button" class="popover-item" data-open-id="rest-1">
                 <span>☕</span>
-                <div><strong>M.N.P Café 2/5</strong> ติดอันดับร้านแนะนำประจำสัปดาห์!</div>
+                <div>
+                  <strong>MNP Café</strong> มีรีวิวใหม่ 5.0 ดาวจากนักชิมใกล้คุณ
+                </div>
               </button>
-              <button class="popover-item" data-open-id="rest-3">
-                <span>🍓</span>
-                <div><strong>Sweet Time Dessert</strong> มีผู้รีวิวใหม่ +18 รีวิวในสัปดาห์นี้</div>
+              <button type="button" class="popover-item" data-open-id="rest-4">
+                <span>🦞</span>
+                <div>
+                  <strong>ครัวบ้านนา</strong> ร้านยอดนิยมใกล้พื้นที่ของคุณในสัปดาห์นี้
+                </div>
               </button>
             </div>
           </div>
 
           <!-- Profile Popover -->
-          <div class="header-popover" id="profilePopover" style="width:230px">
-            <h4><span id="profilePopoverName">คุณนักชิม (Foodie)</span></h4>
+          <div class="header-popover" id="profilePopover">
+            <h4>
+              <span id="profilePopoverName">คุณนักชิม (Foodie)</span>
+              <span style="font-size:11px;color:var(--muted)">สมาชิก</span>
+            </h4>
             <div class="popover-list">
-              <button class="popover-item" data-jump="reviews">⭐ ดูรีวิวและร้านที่ถูกใจของฉัน</button>
-              <button class="popover-item" data-jump="add">➕ เพิ่มร้านอาหารแนะนำใหม่</button>
-              <button class="popover-item" data-jump="settings">⚙️ ตั้งค่าโปรไฟล์และ GPS</button>
+              <button type="button" class="popover-item" data-jump="reviews">
+                <span>⭐</span>
+                <div>รีวิวและร้านโปรดของฉัน</div>
+              </button>
+              <button type="button" class="popover-item" data-jump="add">
+                <span>➕</span>
+                <div>เพิ่มร้านอาหารใหม่</div>
+              </button>
+              <button type="button" class="popover-item" data-jump="settings">
+                <span>⚙️</span>
+                <div>ตั้งค่าบัญชีและแอป</div>
+              </button>
             </div>
           </div>
         </div>
       </header>
 
-      <!-- ===== VIEW 1: HOME (Matches Mockup) ===== -->
+      <!-- ===== View: Home ===== -->
       <section class="view-section active" id="view-home">
         <div class="dashboard-grid">
           <!-- Left Column -->
           <div class="dashboard-left">
             <!-- Hero Banner -->
             <div class="hero-banner">
-              <img src="assets/hero-steak.jpg" alt="สเต๊กเนื้อย่างหอมกรุ่นพร้อมผักย่าง" class="hero-bg" />
+              <img class="hero-bg" src="sssa/hero-steak.jpg" alt="สเต็กและอาหารแนะนำ" />
               <div class="hero-overlay"></div>
               <div class="hero-content">
-                <svg class="hero-doodles" viewBox="0 0 110 80" fill="none" aria-hidden="true">
-                  <path d="M28 24c-2-5-9-5-11 0-2-5-9-5-11 0-2 6 11 15 11 15s13-9 11-15z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" opacity="0.85" />
-                  <path d="M58 14l4-7M66 19l8-2M63 26l6 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+                <svg class="hero-doodles" viewBox="0 0 110 75" fill="none" aria-hidden="true">
+                  <path d="M18 42c6-12 18-18 30-14" stroke="#F4C43F" stroke-width="2.5" stroke-linecap="round"
+                    stroke-dasharray="4 5" />
+                  <circle cx="68" cy="24" r="5" fill="#F4C43F" opacity="0.85" />
+                  <path d="M84 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#FCE6C2" opacity="0.8" />
                 </svg>
-                <h2 class="hero-title">ค้นพบร้านอร่อย<br />ใกล้ตัวคุณ</h2>
-                <p class="hero-subtitle">รีวิวดี มี GPS นำทาง<br />และเพิ่มร้านได้ง่ายๆ</p>
-                <button class="hero-cta" id="heroMapBtn">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
-                  </svg>
-                  <span>ดูแผนที่เลย</span>
-                  <span aria-hidden="true">→</span>
-                </button>
+                <h2 class="hero-title">หิวมั้ย?<br />หาร้านอร่อยใกล้คุณเลย!</h2>
+                <p class="hero-subtitle">ค้นหาร้านอาหารเด็ดทั่วไทย รีวิวจริงจากนักชิม พร้อมระบบนำทาง GPS ถึงหน้าร้าน</p>
+                <div class="hero-actions">
+                  <button type="button" class="hero-cta" id="heroNearbyBtn">
+                    <span>📍 หาร้านใกล้ฉัน (GPS)</span>
+                  </button>
+                  <button type="button" class="hero-cta hero-cta-secondary" id="heroMapBtn">
+                    <span>🗺️ แผนที่ทั่วไทย</span>
+                  </button>
+                </div>
               </div>
             </div>
 
-            <!-- Weekly Recommended Restaurants -->
+            <!-- Recommended Restaurants -->
             <div>
               <div class="section-head">
                 <h3 class="section-title">
-                  <span style="color:#F4B428">★</span>
-                  <span>ร้านแนะนำประจำสัปดาห์</span>
+                  <span>🔥</span>
+                  <span>ร้านอาหารแนะนำใกล้คุณ</span>
                 </h3>
-                <button class="section-link" id="seeAllRecommendedBtn">
+                <button type="button" class="section-link" id="seeAllRecommendedBtn">
                   <span>ดูทั้งหมด</span>
-                  <span aria-hidden="true">→</span>
+                  <span>→</span>
                 </button>
               </div>
               <div class="cards-grid-3" id="recommendedGrid"></div>
             </div>
 
-            <!-- Popular Categories -->
+            <!-- Categories Strip -->
             <div>
               <div class="section-head">
                 <h3 class="section-title">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A4534" stroke-width="2" stroke-linecap="round">
-                    <path d="M6 3v7a3 3 0 0 0 6 0V3M9 3v18M17 3c1.8 0 3 2 3 5s-1.2 4-3 4v9" />
-                  </svg>
-                  <span>หมวดหมู่ยอดนิยม</span>
+                  <span>🍽️</span>
+                  <span>หมวดหมู่อาหารยอดนิยม</span>
                 </h3>
-                <button class="section-link" id="seeAllCategoriesBtn">
-                  <span>ดูทั้งหมด</span>
-                  <span aria-hidden="true">→</span>
+                <button type="button" class="section-link" id="seeAllCategoriesBtn">
+                  <span>ทั้งหมด</span>
+                  <span>→</span>
                 </button>
               </div>
               <div class="categories-row" id="categoriesRow"></div>
@@ -281,105 +310,93 @@
 
           <!-- Right Column -->
           <div class="dashboard-right">
-            <!-- Nearby Restaurants Mini Map -->
+            <!-- Nearby Mini Map Card -->
             <div class="map-card">
               <div class="map-card-head">
                 <div class="map-card-title">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="#E85D4A">
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
-                  </svg>
-                  <span>แผนที่ร้านอาหารใกล้คุณ</span>
+                  <span>📍</span>
+                  <span>แผนที่ร้านใกล้ตัว</span>
                 </div>
-                <button class="btn-full-map" id="openFullMapBtn">
-                  <span>ดูแผนที่แบบเต็ม</span>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                  </svg>
+                <button type="button" class="btn-full-map" id="openFullMapBtn">
+                  <span>ขยายเต็มจอ</span>
+                  <span>↗</span>
                 </button>
               </div>
 
-              <div class="mini-map-canvas" id="miniMapCanvas">
+              <div class="mini-map-canvas">
                 <div id="miniLeafletMap" class="leaflet-host"></div>
-                <!-- Offline Fallback Vector Map -->
-                <svg class="map-svg-bg" id="miniFallbackSvg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true" style="display:none">
-                  <rect width="400" height="220" fill="#F2EDE1" />
-                  <path d="M0 0h105l-25 65H0V0z" fill="#D5E3C2" />
-                  <path d="M295 140h105v80H265l30-80z" fill="#D5E3C2" />
-                  <path d="M-10 150 Q120 110 210 175 T410 130" stroke="#CBE3EE" stroke-width="14" fill="none" />
-                  <path d="M-10 55 L410 95 M65 -10 L130 230 M205 -10 L175 230 M-10 185 L410 155" stroke="#FFFFFF" stroke-width="9" fill="none" />
+                <svg id="miniFallbackSvg" class="map-svg-bg" viewBox="0 0 320 200" style="display:none"
+                  aria-hidden="true">
+                  <rect width="320" height="200" fill="#EFE9D8" />
+                  <path d="M0 65 Q120 40 320 95" stroke="#FFF9EE" stroke-width="10" fill="none" />
+                  <path d="M90 0 Q140 110 110 200" stroke="#FFF9EE" stroke-width="8" fill="none" />
+                  <path d="M210 0 Q200 100 260 200" stroke="#E5DCCB" stroke-width="6" fill="none" />
                 </svg>
 
-                <!-- Floating Active Restaurant Popup -->
-                <div class="map-floating-popup" id="miniMapPopup" role="button" tabindex="0">
-                  <img src="assets/thai-kruabanna.jpg" alt="ร้านครัวบ้านนา" id="miniPopupImg" />
+                <div class="map-floating-popup" id="miniMapPopup" title="ดูรายละเอียดร้าน">
+                  <img id="miniPopupImg" src="sssa/thai-kruabanna.jpg" alt="" />
                   <div class="map-popup-info">
-                    <div class="map-popup-name" id="miniPopupName">ร้านครัวบ้านนา</div>
+                    <div class="map-popup-name" id="miniPopupName">ครัวบ้านนา</div>
                     <div class="map-popup-meta">
                       <span style="color:#F4B428">★</span>
-                      <strong id="miniPopupRating" style="color:var(--brown-dark)">4.7</strong>
-                      <span id="miniPopupCount">(1.2k รีวิว)</span>
-                    </div>
-                    <div class="map-popup-meta">
-                      <span>📍</span>
-                      <span id="miniPopupDist">0.8 กม.</span>
+                      <span id="miniPopupRating">4.6</span>
+                      <span id="miniPopupCount">(860)</span>
+                      <span>•</span>
+                      <span id="miniPopupDist">1.5 กม.</span>
                     </div>
                   </div>
                 </div>
 
-                <!-- GPS Recenter Button -->
-                <button class="map-recenter-btn" id="miniRecenterBtn" title="จัดกึ่งกลางตำแหน่งของคุณ">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M21 3L3 10.5l7.5 3L13.5 21 21 3z" />
-                  </svg>
+                <button type="button" class="map-recenter-btn" id="miniRecenterBtn" title="ระบุตำแหน่ง GPS ของฉัน">
+                  🎯
                 </button>
               </div>
             </div>
 
-            <!-- Floating / Embedded Add Restaurant Card -->
+            <!-- Quick Add Restaurant Panel -->
             <div class="add-restaurant-panel" id="homeAddPanel">
               <div class="panel-header">
                 <div class="panel-title-wrap">
                   <span class="plus-badge">+</span>
-                  <h3>เพิ่มร้านอาหาร</h3>
+                  <h3>เพิ่มร้านอาหารใหม่</h3>
                 </div>
-                <button type="button" class="panel-close-btn" id="toggleHomeAddPanel" title="ย่อ/ขยายฟอร์ม">×</button>
+                <button type="button" class="panel-close-btn" id="toggleHomeAddPanel" title="ย่อ/ขยาย">−</button>
               </div>
 
               <div class="collapsed-add-card">
-                <span style="font-size:12.5px;color:var(--muted)">มีร้านเด็ดที่อยากแนะนำให้เพื่อนๆ ไหม?</span>
-                <button type="button" class="btn-submit-gold" id="expandHomeAddBtn">+ เปิดฟอร์มเพิ่มร้าน</button>
+                <span style="font-size:13px;color:var(--muted)">มีร้านเด็ดที่อยากแนะนำเพื่อนๆ ไหม?</span>
+                <button type="button" class="btn-submit-gold" id="expandHomeAddBtn">+ เพิ่มร้านเลย</button>
               </div>
 
               <form class="add-form-body" id="homeAddForm">
                 <div class="add-form-grid">
-                  <!-- Dropzone -->
-                  <label class="upload-dropzone" id="homeDropzone" for="homePhotoInput">
+                  <label class="upload-dropzone" id="homeDropzone">
                     <input type="file" id="homePhotoInput" accept="image/*" hidden />
-                    <img class="upload-preview-img" id="homePhotoPreview" alt="ตัวอย่างรูปภาพร้าน" style="display:none;" />
-                    <button type="button" class="upload-remove-btn" id="homePhotoRemoveBtn" title="ลบรูป">×</button>
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M9 3L7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 14.5A4.5 4.5 0 1 1 16.5 13 4.5 4.5 0 0 1 12 17.5z" />
-                      <circle cx="12" cy="13" r="2.3" fill="#FAF6F0" />
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <rect x="3" y="5" width="18" height="14" rx="3" />
+                      <circle cx="9" cy="10" r="1.5" />
+                      <path d="M21 15l-4.5-4.5L7 19" />
                     </svg>
-                    <div class="upload-label-main">อัปโหลดรูปภาพ</div>
-                    <div class="upload-label-sub">(หรือ ลากไฟล์มาวาง)</div>
+                    <span class="upload-label-main">อัปโหลดรูปภาพ</span>
+                    <span class="upload-label-sub">ลากวางหรือคลิก</span>
+                    <img id="homePhotoPreview" class="upload-preview-img" src="" alt="ตัวอย่างรูป" style="display:none" />
+                    <button type="button" class="upload-remove-btn" id="homePhotoRemoveBtn" aria-label="ลบรูป">×</button>
                   </label>
 
-                  <!-- Form Inputs -->
                   <div class="form-fields-col">
                     <div class="input-box">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                        <path d="M3 9l2-4h14l2 4M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M9 20v-6h6v6" />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
                       </svg>
-                      <input type="text" id="homeRestName" placeholder="ชื่อร้านอาหาร" required />
+                      <input type="text" id="homeRestName" placeholder="ชื่อร้านอาหาร *" required />
                     </div>
 
                     <div class="input-box">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                        <path d="M6 3v7a3 3 0 0 0 6 0V3M9 3v18M17 3c1.8 0 3 2 3 5s-1.2 4-3 4v9" />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 6h16M4 12h16M4 18h10" />
                       </svg>
-                      <select id="homeRestCategory" required>
-                        <option value="">ประเภทอาหาร</option>
+                      <select id="homeRestCategory">
                         <option value="อาหารไทย">อาหารไทย</option>
                         <option value="อาหารญี่ปุ่น">อาหารญี่ปุ่น</option>
                         <option value="อาหารอีสาน">อาหารอีสาน</option>
@@ -391,358 +408,229 @@
                     </div>
 
                     <div class="input-box">
-                      <button type="button" class="pin-icon-btn" id="pickOnMapBtn" title="คลิกเพื่อปักหมุดตำแหน่งในแผนที่" aria-label="ปักหมุดตำแหน่งในแผนที่">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                          <path d="M12 21s-6-5.3-6-10.5A6 6 0 1 1 18 10.5C18 15.7 12 21 12 21z" />
-                          <circle cx="12" cy="10.5" r="2" />
-                        </svg>
-                      </button>
-                      <input type="text" id="homeRestAddress" placeholder="ที่อยู่ / ตำแหน่ง (หรือปักหมุดในแผนที่)" required />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 21s-6-5.3-6-10.5A6 6 0 1 1 18 10.5C18 15.7 12 21 12 21z" />
+                        <circle cx="12" cy="10.5" r="2" />
+                      </svg>
+                      <input type="text" id="homeRestAddress" placeholder="ที่อยู่ / ย่าน / จังหวัด" />
+                      <button type="button" class="pin-pick-btn" id="pickOnMapBtn">ปักหมุด</button>
                     </div>
 
                     <div class="rating-picker-block">
-                      <div class="rating-picker-label">ให้คะแนนร้านนี้</div>
-                      <div class="star-picker" id="homeStarPicker" role="radiogroup" aria-label="ให้คะแนนร้านนี้">
-                        <button type="button" class="star-pick-btn" data-val="1" aria-label="1 ดาว">★</button>
-                        <button type="button" class="star-pick-btn" data-val="2" aria-label="2 ดาว">★</button>
-                        <button type="button" class="star-pick-btn" data-val="3" aria-label="3 ดาว">★</button>
-                        <button type="button" class="star-pick-btn" data-val="4" aria-label="4 ดาว">★</button>
-                        <button type="button" class="star-pick-btn" data-val="5" aria-label="5 ดาว">★</button>
+                      <div class="rating-picker-label">ให้คะแนนความอร่อย</div>
+                      <div class="star-picker" id="homeStarPicker">
+                        <button type="button" class="star-pick-btn" data-val="1">★</button>
+                        <button type="button" class="star-pick-btn" data-val="2">★</button>
+                        <button type="button" class="star-pick-btn" data-val="3">★</button>
+                        <button type="button" class="star-pick-btn" data-val="4">★</button>
+                        <button type="button" class="star-pick-btn" data-val="5">★</button>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <div class="form-actions-row">
-                  <button type="button" class="btn-cancel" id="homeFormCancelBtn">ยกเลิก</button>
-                  <button type="submit" class="btn-submit-gold">เพิ่มร้านเลย</button>
+                  <button type="button" class="btn-cancel" id="homeFormCancelBtn">ล้างค่า</button>
+                  <button type="submit" class="btn-submit-gold">บันทึกร้านอาหาร</button>
                 </div>
               </form>
             </div>
           </div>
         </div>
 
-        <!-- Bottom 4-Step Usage Guide Strip -->
-        <section class="guide-strip" aria-label="วิธีการใช้งาน">
+        <!-- Bottom 4-Step Guide Strip -->
+        <div class="guide-strip">
           <div class="guide-head">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="#3A2516">
-              <path d="M6 7h12a4 4 0 0 1 4 4v4a3 3 0 0 1-5.4 1.8L14.5 14h-5l-2.1 2.8A3 3 0 0 1 2 15v-4a4 4 0 0 1 4-4zm1 3v2H5v2h2v2h2v-2h2v-2H9v-2H7zm9.5 1.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm3-1.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" />
-            </svg>
-            <span>วิธีการใช้งาน (เล่นง่าย ๆ ใน 4 ขั้นตอน)</span>
+            <span>✨</span>
+            <span>ใช้งาน FoodReview ง่ายๆ ใน 4 ขั้นตอน</span>
           </div>
 
           <div class="guide-steps-row">
-            <!-- Step 1 -->
             <div class="guide-step">
               <div class="step-header">
                 <span class="step-num">1</span>
                 <div class="step-text">
-                  <h4>ค้นหาร้านอาหาร</h4>
-                  <p>พิมพ์ชื่อร้าน หรือเลือกหมวดหมู่<br />ที่คุณสนใจ</p>
+                  <h4>ค้นหาร้านที่ใช่</h4>
+                  <p>พิมพ์ชื่อร้าน ประเภทอาหาร หรือจังหวัด</p>
                 </div>
               </div>
               <div class="step-widget">
                 <div class="step-search-mini">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="7" />
                     <path d="M20 20l-3.5-3.5" />
                   </svg>
-                  <input type="text" id="guideSearchInput" placeholder="ค้นหาร้านอาหาร..." />
+                  <input type="text" id="guideSearchInput" placeholder="ลองพิมพ์เช่น คาเฟ่, ส้มตำ..." />
                 </div>
               </div>
             </div>
 
-            <div class="step-arrow" aria-hidden="true">→</div>
+            <div class="step-arrow">→</div>
 
-            <!-- Step 2 -->
             <div class="guide-step">
               <div class="step-header">
                 <span class="step-num">2</span>
                 <div class="step-text">
-                  <h4>ดูรายละเอียดและให้คะแนน</h4>
-                  <p>อ่านรีวิว ดูรูปภาพ และให้คะแนน<br />ตั้งแต่ 1–5 ดาว</p>
+                  <h4>อ่านรีวิวจริง</h4>
+                  <p>เช็กคะแนน เมนูเด็ด และราคา</p>
                 </div>
               </div>
               <div class="step-widget">
                 <button type="button" class="step-rating-demo" id="guideSampleDetailBtn">
-                  <span style="color:#F4B428;letter-spacing:1px">★★★★★</span>
-                  <strong>4.8</strong>
-                  <span style="color:var(--muted)">(2.5k รีวิว)</span>
+                  <span style="color:#F4B428">★★★★★</span>
+                  <span>ดูตัวอย่างรีวิว</span>
                 </button>
               </div>
             </div>
 
-            <div class="step-arrow" aria-hidden="true">→</div>
+            <div class="step-arrow">→</div>
 
-            <!-- Step 3 -->
             <div class="guide-step">
               <div class="step-header">
                 <span class="step-num">3</span>
                 <div class="step-text">
-                  <h4>ใช้ GPS นำทาง</h4>
-                  <p>กดปุ่ม "นำทาง" เพื่อให้ระบบ<br />พาไปยังร้านที่คุณเลือก</p>
+                  <h4>นำทางด้วย GPS</h4>
+                  <p>ดูเส้นทางจริงและระยะทาง</p>
                 </div>
               </div>
               <div class="step-widget">
                 <div class="step-gps-demo">
-                  <button type="button" class="btn-nav-brown" id="guideNavigateBtn">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M21 3L3 10.5l7.5 3L13.5 21 21 3z" />
-                    </svg>
-                    <span>นำทาง</span>
-                  </button>
-                  <button type="button" class="btn-gps-blue" id="guideGpsPingBtn" title="เปิดแผนที่ GPS">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M21 3L3 10.5l7.5 3L13.5 21 21 3z" />
-                    </svg>
-                  </button>
+                  <button type="button" class="btn-nav-brown" id="guideNavigateBtn">🧭 เปิดแผนที่</button>
+                  <button type="button" class="btn-gps-blue" id="guideGpsPingBtn" title="ตำแหน่ง GPS">📍</button>
                 </div>
               </div>
             </div>
 
-            <div class="step-arrow" aria-hidden="true">→</div>
+            <div class="step-arrow">→</div>
 
-            <!-- Step 4 -->
             <div class="guide-step">
               <div class="step-header">
                 <span class="step-num">4</span>
                 <div class="step-text">
-                  <h4>เพิ่มร้านอาหารของคุณ</h4>
-                  <p>กดปุ่ม "เพิ่มร้าน" แล้วกรอกข้อมูล<br />เพื่อแบ่งปันร้านอร่อยให้คนอื่น</p>
+                  <h4>แชร์ร้านโปรด</h4>
+                  <p>เพิ่มร้านใหม่และให้คะแนน</p>
                 </div>
               </div>
               <div class="step-widget">
-                <button type="button" class="btn-add-step" id="guideAddStoreBtn">
-                  <span>+</span>
-                  <span>เพิ่มร้านอาหาร</span>
-                </button>
+                <button type="button" class="btn-add-step" id="guideAddStoreBtn">+ เพิ่มร้านอาหาร</button>
               </div>
             </div>
           </div>
 
-          <!-- Mascot Chef Illustration -->
           <div class="chef-mascot-corner">
-            <div class="mascot-callout">
-              มาแชร์<br />ร้านอร่อยกันเถอะ!
-            </div>
-            <svg class="mascot-heart" viewBox="0 0 28 24" width="24" height="20" fill="none" aria-hidden="true">
-              <path d="M14 21s-10-6.5-10-13a5.5 5.5 0 0 1 10-3.2A5.5 5.5 0 0 1 24 8c0 6.5-10 13-10 13z" stroke="#F4C43F" stroke-width="2.4" stroke-linejoin="round" />
-            </svg>
-            <img src="assets/chef-mascot.jpg" alt="เชฟแนะนำร้านอาหาร" class="chef-mascot-img" />
+            <div class="mascot-callout">มาชิมด้วยกันนะ!</div>
+            <img class="chef-mascot-img" src="sssa/chef-mascot.jpg" alt="เชฟมาสคอต FoodReview" />
           </div>
-        </section>
+        </div>
       </section>
 
-      <!-- ===== VIEW 2: SEARCH RESTAURANTS ===== -->
+      <!-- ===== View: Search ===== -->
       <section class="view-section" id="view-search">
         <div class="view-toolbar">
           <div class="filter-pills" id="searchFilterPills"></div>
-          <select class="sort-select" id="searchSortSelect">
-            <option value="featured">เรียงตาม: แนะนำ</option>
-            <option value="rating">คะแนนรีวิวสูงสุด</option>
-            <option value="distance">ใกล้คุณที่สุด</option>
-            <option value="reviews">จำนวนรีวิวมากที่สุด</option>
-          </select>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn-full-map" id="searchNearMeBtn">📍 ใกล้ฉัน (GPS)</button>
+            <select class="sort-select" id="searchRadiusSelect" aria-label="รัศมีระยะทาง">
+              <option value="all">ระยะทางทั้งหมด</option>
+              <option value="5">ใกล้ฉัน ≤ 5 กม.</option>
+              <option value="15">ใกล้ฉัน ≤ 15 กม.</option>
+              <option value="50">ใกล้ฉัน ≤ 50 กม.</option>
+            </select>
+            <select class="sort-select" id="searchSortSelect" aria-label="เรียงลำดับ">
+              <option value="rating">เรียงตามคะแนนสูงสุด</option>
+              <option value="distance">เรียงตามระยะทางใกล้สุด</option>
+              <option value="reviews">เรียงตามจำนวนรีวิว</option>
+            </select>
+            <button type="button" class="btn-submit-gold" id="searchViewAddBtn">+ เพิ่มร้าน</button>
+          </div>
         </div>
+
         <div class="section-head" style="margin-bottom:0">
-          <h3 class="section-title" id="searchSummaryTitle">ร้านอาหารทั้งหมด</h3>
-          <button class="btn-submit-gold" id="searchViewAddBtn">+ เพิ่มร้านอาหารใหม่</button>
+          <h3 class="section-title" id="searchSummaryTitle">ร้านอาหารแนะนำทั่วประเทศไทย</h3>
         </div>
+
         <div class="cards-grid-auto" id="searchResultsGrid"></div>
       </section>
 
-      <!-- ===== VIEW 3: FULL GPS NAVIGATION MAP ===== -->
+      <!-- ===== View: Full GPS Map ===== -->
       <section class="view-section" id="view-map">
-        <div class="view-toolbar" style="flex-direction:column;align-items:stretch;gap:10px">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+        <div class="view-toolbar">
+          <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:240px">
             <div class="filter-pills" id="mapRegionPills"></div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <button class="btn-cancel" id="mapUseRealGpsBtn">📍 เปิด GPS เรียลไทม์</button>
-              <button class="btn-cancel" id="mapShowThailandBtn">🗺️ ดูทั่วประเทศไทย</button>
-              <button class="btn-submit-gold" id="mapTogglePickModeBtn">📌 ปักหมุดเพิ่มร้านใหม่</button>
-            </div>
+            <div class="filter-pills" id="mapFilterPills"></div>
           </div>
-          <div class="filter-pills" id="mapFilterPills"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <button type="button" class="btn-full-map" id="mapNearMeBtn">📍 หาร้านใกล้ฉัน</button>
+            <button type="button" class="btn-full-map" id="mapShowThailandBtn">🇹🇭 ดูทั่วไทย</button>
+            <button type="button" class="btn-full-map" id="mapTogglePickModeBtn">📌 ปักหมุดร้านใหม่</button>
+            <button type="button" class="btn-submit-gold" id="mapUseRealGpsBtn">📍 ใช้ GPS จริง</button>
+          </div>
         </div>
 
         <div class="full-map-layout">
           <div class="map-sidebar-list" id="fullMapList"></div>
 
           <div class="full-map-stage" id="fullMapStage">
-            <div class="map-pick-hint" id="mapPickHint" style="display:none">
-              คลิกบนแผนที่เพื่อเลือกพิกัด (Lat/Lng) สำหรับร้านใหม่ของคุณ
-            </div>
-
             <div id="fullLeafletMap" class="leaflet-host"></div>
 
-            <!-- Turn-by-turn GPS Navigation Steps Drawer -->
+            <div class="map-pick-hint" id="mapPickHint" style="display:none">
+              คลิกบนแผนที่เพื่อเลือกพิกัดร้านอาหารใหม่
+            </div>
+
             <div class="gps-steps-card" id="gpsStepsCard" style="display:none">
               <div class="gps-steps-head">
-                <strong id="gpsStepsTitle">🧭 เส้นทางนำทาง GPS</strong>
-                <button type="button" class="panel-close-btn" id="closeGpsStepsBtn" title="ซ่อนขั้นตอน">×</button>
+                <strong id="gpsStepsTitle">🧭 เส้นทางนำทาง</strong>
+                <button type="button" id="closeGpsStepsBtn" style="font-size:16px;color:var(--muted)">×</button>
               </div>
               <div class="gps-steps-list" id="gpsStepsList"></div>
             </div>
 
-            <!-- Navigation Route Status Banner -->
             <div class="map-route-banner" id="mapRouteBanner"></div>
           </div>
         </div>
       </section>
 
-      <!-- ===== VIEW 4: MY REVIEWS & FAVORITES ===== -->
+      <!-- ===== View: My Reviews & Favorites ===== -->
       <section class="view-section" id="view-reviews">
         <div class="reviews-split">
           <div class="panel-card">
-            <h3>⭐ รีวิวของฉัน (<span id="myReviewsCount">0</span>)</h3>
+            <h3>
+              <span>⭐</span>
+              <span>รีวิวของฉัน (<span id="myReviewsCount">0</span>)</span>
+            </h3>
             <div id="myReviewsList"></div>
           </div>
+
           <div class="panel-card">
-            <h3>❤️ ร้านที่ถูกใจ &amp; ร้านที่ฉันเพิ่ม</h3>
+            <h3>
+              <span>❤️</span>
+              <span>ร้านโปรดที่บันทึกไว้</span>
+            </h3>
             <div id="myFavoritesList"></div>
           </div>
         </div>
       </section>
 
-      <!-- ===== VIEW 5: SETTINGS ===== -->
+      <!-- ===== View: Settings ===== -->
       <section class="view-section" id="view-settings">
         <div class="settings-grid">
           <div class="panel-card">
-            <h3>👤 ข้อมูลผู้ใช้</h3>
-            <div class="form-fields-col">
-              <label style="font-size:12px;color:var(--muted)">ชื่อแสดงผล</label>
-              <div class="input-box">
-                <input type="text" id="settingUserName" value="คุณนักชิม (Foodie)" />
-              </div>
-              <label style="font-size:12px;color:var(--muted);margin-top:6px">หมวดหมู่อาหารที่ชอบ</label>
-              <div class="input-box">
-                <select id="settingFavCat">
-                  <option value="อาหารไทย">อาหารไทย</option>
-                  <option value="อาหารญี่ปุ่น">อาหารญี่ปุ่น</option>
-                  <option value="อาหารอีสาน">อาหารอีสาน</option>
-                  <option value="อาหารทะเล">อาหารทะเล</option>
-                  <option value="ของหวาน">ของหวาน</option>
-                  <option value="ฟาสต์ฟู้ด">ฟาสต์ฟู้ด</option>
-                  <option value="คาเฟ่">คาเฟ่</option>
-                </select>
-              </div>
-              <div style="margin-top:10px">
-                <button type="button" class="btn-submit-gold" id="saveSettingsBtn">บันทึกการตั้งค่า</button>
-              </div>
-            </div>
-          </div>
+            <h3><span>👤</span><span>ข้อมูลผู้ใช้</span></h3>
 
-          <div class="panel-card">
-            <h3>⚙️ ตั้งค่าระบบและ GPS</h3>
             <div class="setting-row">
               <div>
-                <div style="font-size:13.5px;font-weight:600">เปิดใช้งานการแจ้งเตือนร้านใกล้ตัว</div>
-                <div style="font-size:11.5px;color:var(--muted)">รับการแจ้งเตือนเมื่อมีร้านยอดนิยมในระยะ 2 กม.</div>
+                <div style="font-size:13.5px;font-weight:600">ชื่อที่แสดงในรีวิว</div>
+                <div style="font-size:12px;color:var(--muted)">ใช้แสดงเมื่อคุณเขียนรีวิวร้านอาหาร</div>
               </div>
-              <label class="switch">
-                <input type="checkbox" id="settingNotifToggle" checked />
-                <span class="slider"></span>
-              </label>
+              <input type="text" id="settingUserName" class="sort-select" style="min-width:170px" />
             </div>
+
             <div class="setting-row">
               <div>
-                <div style="font-size:13.5px;font-weight:600">อัปเดตระยะทางแบบอัตโนมัติ</div>
-                <div style="font-size:11.5px;color:var(--muted)">คำนวณระยะทางใหม่เมื่อเปลี่ยนเขตหรือจับ GPS</div>
+                <div style="font-size:13.5px;font-weight:600">หมวดหมู่ที่ชอบ</div>
+                <div style="font-size:12px;color:var(--muted)">ช่วยแนะนำร้านอาหารให้ตรงใจคุณ</div>
               </div>
-              <label class="switch">
-                <input type="checkbox" id="settingAutoDistToggle" checked />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="setting-row">
-              <div>
-                <div style="font-size:13.5px;font-weight:600">รีเซ็ตข้อมูลเริ่มต้น</div>
-                <div style="font-size:11.5px;color:var(--muted)">ล้างร้านและรีวิวที่เพิ่มเองทั้งหมดกลับเป็นค่าเดิม</div>
-              </div>
-              <button type="button" class="btn-cancel" id="resetDemoBtn">รีเซ็ตข้อมูล</button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <!-- ===== Restaurant Detail & Review Modal ===== -->
-  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
-      <button type="button" class="modal-close-abs" id="closeDetailModal" aria-label="ปิดหน้าต่าง">×</button>
-      <img src="" alt="" class="modal-hero-img" id="detailImg" />
-      <div class="modal-body">
-        <div class="modal-badges" id="detailBadges"></div>
-        <h2 id="detailModalTitle" style="font-size:22px;font-weight:700"></h2>
-        <p id="detailAddress" style="font-size:13px;color:var(--muted);margin-top:4px"></p>
-        <p id="detailDesc" style="font-size:13.5px;line-height:1.5;margin-top:10px;color:var(--brown-text)"></p>
-
-        <div class="modal-actions-bar">
-          <button type="button" class="btn-nav-brown" id="detailNavigateBtn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M21 3L3 10.5l7.5 3L13.5 21 21 3z" />
-            </svg>
-            <span>นำทางด้วย GPS</span>
-          </button>
-          <button type="button" class="btn-submit-gold" id="detailFavBtn">❤️ บันทึกร้านโปรด</button>
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-cancel" id="detailGoogleMapsLink" style="text-decoration:none;display:inline-flex;align-items:center">เปิด Google Maps ↗</a>
-        </div>
-
-        <!-- Write Review -->
-        <form class="review-compose-box" id="detailReviewForm">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <strong style="font-size:13.5px">เขียนรีวิวและให้คะแนนร้านนี้</strong>
-            <div class="star-picker" id="detailStarPicker">
-              <button type="button" class="star-pick-btn active" data-val="1">★</button>
-              <button type="button" class="star-pick-btn active" data-val="2">★</button>
-              <button type="button" class="star-pick-btn active" data-val="3">★</button>
-              <button type="button" class="star-pick-btn active" data-val="4">★</button>
-              <button type="button" class="star-pick-btn active" data-val="5">★</button>
-            </div>
-          </div>
-          <textarea id="detailReviewText" placeholder="เล่าประสบการณ์ความอร่อย เมนูแนะนำ หรือบรรยากาศร้าน..." required></textarea>
-          <div style="display:flex;justify-content:flex-end;margin-top:8px">
-            <button type="submit" class="btn-submit-gold">ส่งรีวิว</button>
-          </div>
-        </form>
-
-        <h4 style="font-size:14.5px;font-weight:700;margin-bottom:10px">รีวิวจากผู้ใช้งาน (<span id="detailReviewCountLabel">0</span>)</h4>
-        <div id="detailReviewsList"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== Modal Add Restaurant (when triggered outside Home) ===== -->
-  <div class="modal-backdrop" id="addModal" aria-hidden="true">
-    <div class="modal-dialog" style="max-width:520px;padding:22px">
-      <div class="panel-header">
-        <div class="panel-title-wrap">
-          <span class="plus-badge">+</span>
-          <h3>เพิ่มร้านอาหารใหม่</h3>
-        </div>
-        <button type="button" class="panel-close-btn" id="closeAddModal">×</button>
-      </div>
-      <form id="modalAddForm">
-        <div class="add-form-grid">
-          <label class="upload-dropzone" id="modalDropzone" for="modalPhotoInput">
-            <input type="file" id="modalPhotoInput" accept="image/*" hidden />
-            <img class="upload-preview-img" id="modalPhotoPreview" alt="ตัวอย่างรูปภาพร้าน" style="display:none;" />
-            <button type="button" class="upload-remove-btn" id="modalPhotoRemoveBtn">×</button>
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M9 3L7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 14.5A4.5 4.5 0 1 1 16.5 13 4.5 4.5 0 0 1 12 17.5z" />
-              <circle cx="12" cy="13" r="2.3" fill="#FAF6F0" />
-            </svg>
-            <div class="upload-label-main">อัปโหลดรูปภาพ</div>
-            <div class="upload-label-sub">(หรือ ลากไฟล์มาวาง)</div>
-          </label>
-          <div class="form-fields-col">
-            <div class="input-box">
-              <input type="text" id="modalRestName" placeholder="ชื่อร้านอาหาร" required />
-            </div>
-            <div class="input-box">
-              <select id="modalRestCategory" required>
-                <option value="">ประเภทอาหาร</option>
+              <select id="settingFavCat" class="sort-select">
                 <option value="อาหารไทย">อาหารไทย</option>
                 <option value="อาหารญี่ปุ่น">อาหารญี่ปุ่น</option>
                 <option value="อาหารอีสาน">อาหารอีสาน</option>
@@ -752,34 +640,158 @@
                 <option value="คาเฟ่">คาเฟ่</option>
               </select>
             </div>
-            <div class="input-box">
-              <input type="text" id="modalRestAddress" placeholder="ที่อยู่ / ตำแหน่ง" required />
-            </div>
-            <div class="rating-picker-block">
-              <div class="rating-picker-label">ให้คะแนนร้านนี้</div>
-              <div class="star-picker" id="modalStarPicker">
-                <button type="button" class="star-pick-btn active" data-val="1">★</button>
-                <button type="button" class="star-pick-btn active" data-val="2">★</button>
-                <button type="button" class="star-pick-btn active" data-val="3">★</button>
-                <button type="button" class="star-pick-btn active" data-val="4">★</button>
-                <button type="button" class="star-pick-btn active" data-val="5">★</button>
+          </div>
+
+          <div class="panel-card">
+            <h3><span>⚙️</span><span>การตั้งค่าระบบ</span></h3>
+
+            <div class="setting-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:600">รับการแจ้งเตือนร้านเด็ด</div>
+                <div style="font-size:12px;color:var(--muted)">แจ้งเตือนรีวิวใหม่และร้านใกล้คุณ</div>
               </div>
+              <label class="switch">
+                <input type="checkbox" id="settingNotifToggle" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:600">คำนวณระยะทางอัตโนมัติ</div>
+                <div style="font-size:12px;color:var(--muted)">คำนวณระยะทางจากพิกัด GPS ปัจจุบัน</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingAutoDistToggle" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+              <button type="button" class="btn-cancel" id="resetDemoBtn">รีเซ็ตข้อมูลเริ่มต้น</button>
+              <button type="button" class="btn-submit-gold" id="saveSettingsBtn">บันทึกการตั้งค่า</button>
             </div>
           </div>
         </div>
-        <div class="form-actions-row">
-          <button type="button" class="btn-cancel" id="cancelAddModal">ยกเลิก</button>
-          <button type="submit" class="btn-submit-gold">เพิ่มร้านเลย</button>
-        </div>
-      </form>
+      </section>
     </div>
   </div>
 
-  <!-- Toast Stack -->
-  <div class="toast-stack" id="toastStack"></div>
+  <!-- ===== Modal: Add Restaurant ===== -->
+  <div class="modal-backdrop" id="addModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <button type="button" class="modal-close-abs" id="closeAddModal" aria-label="ปิด">×</button>
+      <div class="modal-body">
+        <h3 id="addModalTitle" style="font-size:18px;font-weight:700;margin-bottom:14px">➕ เพิ่มร้านอาหารใหม่</h3>
+        <form id="modalAddForm">
+          <div class="add-form-grid">
+            <label class="upload-dropzone" id="modalDropzone">
+              <input type="file" id="modalPhotoInput" accept="image/*" hidden />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="3" />
+                <circle cx="9" cy="10" r="1.5" />
+                <path d="M21 15l-4.5-4.5L7 19" />
+              </svg>
+              <span class="upload-label-main">อัปโหลดรูปภาพ</span>
+              <span class="upload-label-sub">ลากวางหรือคลิก</span>
+              <img id="modalPhotoPreview" class="upload-preview-img" src="" alt="ตัวอย่างรูป" style="display:none" />
+              <button type="button" class="upload-remove-btn" id="modalPhotoRemoveBtn" aria-label="ลบรูป">×</button>
+            </label>
+
+            <div class="form-fields-col">
+              <div class="input-box">
+                <input type="text" id="modalRestName" placeholder="ชื่อร้านอาหาร *" required />
+              </div>
+
+              <div class="input-box">
+                <select id="modalRestCategory">
+                  <option value="อาหารไทย">อาหารไทย</option>
+                  <option value="อาหารญี่ปุ่น">อาหารญี่ปุ่น</option>
+                  <option value="อาหารอีสาน">อาหารอีสาน</option>
+                  <option value="อาหารทะเล">อาหารทะเล</option>
+                  <option value="ของหวาน">ของหวาน</option>
+                  <option value="ฟาสต์ฟู้ด">ฟาสต์ฟู้ด</option>
+                  <option value="คาเฟ่">คาเฟ่</option>
+                </select>
+              </div>
+
+              <div class="input-box">
+                <input type="text" id="modalRestAddress" placeholder="ที่อยู่ / ย่าน / จังหวัด" />
+              </div>
+
+              <div class="rating-picker-block">
+                <div class="rating-picker-label">ให้คะแนนร้าน</div>
+                <div class="star-picker" id="modalStarPicker">
+                  <button type="button" class="star-pick-btn" data-val="1">★</button>
+                  <button type="button" class="star-pick-btn" data-val="2">★</button>
+                  <button type="button" class="star-pick-btn" data-val="3">★</button>
+                  <button type="button" class="star-pick-btn" data-val="4">★</button>
+                  <button type="button" class="star-pick-btn" data-val="5">★</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions-row">
+            <button type="button" class="btn-cancel" id="cancelAddModal">ยกเลิก</button>
+            <button type="submit" class="btn-submit-gold">บันทึกร้านอาหาร</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Restaurant Detail & Reviews ===== -->
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+      <button type="button" class="modal-close-abs" id="closeDetailModal" aria-label="ปิด">×</button>
+      <img id="detailImg" class="modal-hero-img" src="" alt="" />
+      <div class="modal-body">
+        <div class="modal-badges" id="detailBadges"></div>
+        <h3 id="detailModalTitle" style="font-size:20px;font-weight:700;margin-bottom:4px"></h3>
+        <p id="detailAddress" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></p>
+        <p id="detailDesc" style="font-size:13.5px;line-height:1.55"></p>
+
+        <div class="modal-actions-bar">
+          <button type="button" class="btn-submit-gold" id="detailNavigateBtn">🧭 นำทางในแอป (GPS)</button>
+          <a id="detailGoogleMapsLink" class="btn-full-map" href="#" target="_blank" rel="noopener noreferrer">
+            📍 เปิด Google Maps
+          </a>
+          <button type="button" class="btn-cancel" id="detailFavBtn">❤️ บันทึกร้านโปรด</button>
+        </div>
+
+        <form class="review-compose-box" id="detailReviewForm">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <strong style="font-size:13.5px">✍️ เขียนรีวิวร้านนี้</strong>
+            <div class="star-picker" id="detailStarPicker">
+              <button type="button" class="star-pick-btn" data-val="1">★</button>
+              <button type="button" class="star-pick-btn" data-val="2">★</button>
+              <button type="button" class="star-pick-btn" data-val="3">★</button>
+              <button type="button" class="star-pick-btn" data-val="4">★</button>
+              <button type="button" class="star-pick-btn" data-val="5">★</button>
+            </div>
+          </div>
+          <textarea id="detailReviewText" placeholder="เล่าประสบการณ์ความอร่อย บรรยากาศ หรือเมนูแนะนำ..." required></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px">
+            <button type="submit" class="btn-submit-gold">ส่งรีวิว</button>
+          </div>
+        </form>
+
+        <h4 style="font-size:14.5px;font-weight:700;margin-bottom:10px">
+          รีวิวจากนักชิม (<span id="detailReviewCountLabel">0</span>)
+        </h4>
+        <div id="detailReviewsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Toast Stack ===== -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

@@ -19,13 +19,13 @@
   }
 
   const CATEGORY_FALLBACKS = {
-    'อาหารไทย': 'assets/thai-stirfry.jpg',
-    'อาหารญี่ปุ่น': 'assets/sushi-set.svg',
-    'อาหารอีสาน': 'assets/somtum-esan.jpg',
-    'อาหารทะเล': 'assets/thai-kruabanna.jpg',
-    'ของหวาน': 'assets/strawberry-bingsu.jpg',
-    'ฟาสต์ฟู้ด': 'assets/hero-steak.jpg',
-    'คาเฟ่': 'assets/cafe-mnp.jpg'
+    'อาหารไทย': 'sssa/thai-stirfry.jpg',
+    'อาหารญี่ปุ่น': 'sushi-set.svg',
+    'อาหารอีสาน': 'sssa/somtum-esan.jpg',
+    'อาหารทะเล': 'sssa/thai-kruabanna.jpg',
+    'ของหวาน': 'sssa/strawberry-bingsu.jpg',
+    'ฟาสต์ฟู้ด': 'sssa/hero-steak.jpg',
+    'คาเฟ่': 'sssa/cafe-mnp.jpg'
   };
 
   function getDefaultState() {
@@ -48,8 +48,27 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return getDefaultState();
       const parsed = JSON.parse(raw);
+      let restaurants = Array.isArray(parsed.restaurants) && parsed.restaurants.length
+        ? parsed.restaurants
+        : getDefaultState().restaurants;
+
+      // Merge any newly added default restaurants & fix legacy assets/ paths
+      const existingIds = new Set(restaurants.map((r) => r.id));
+      DATA.restaurants.forEach((defRest) => {
+        if (!existingIds.has(defRest.id)) {
+          restaurants.push(JSON.parse(JSON.stringify(defRest)));
+        }
+      });
+      restaurants = restaurants.map((r) => {
+        if (typeof r.image === 'string' && r.image.startsWith('assets/')) {
+          const fixed = r.image === 'assets/sushi-set.svg' ? 'sushi-set.svg' : r.image.replace(/^assets\//, 'sssa/');
+          return { ...r, image: fixed };
+        }
+        return r;
+      });
+
       return {
-        restaurants: Array.isArray(parsed.restaurants) && parsed.restaurants.length ? parsed.restaurants : getDefaultState().restaurants,
+        restaurants,
         favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [...DATA.initialFavorites],
         myReviews: Array.isArray(parsed.myReviews) ? parsed.myReviews : getDefaultState().myReviews,
         userLocation: parsed.userLocation && typeof parsed.userLocation.lat === 'number'
@@ -66,9 +85,11 @@
   let currentView = 'home';
   let activeSearchQuery = '';
   let activeCategoryFilter = 'ทั้งหมด';
+  let activeRadiusKm = 'all';
   let activeMapRegion = 'ทั่วประเทศ';
   let activeMapFilter = 'ทั้งหมด';
   let activeMapRestId = 'rest-4';
+  let nearbyFocusMode = false;
   let detailOpenRestId = null;
   let detailRatingValue = 5;
   let homeFormRating = 0;
@@ -344,8 +365,8 @@
         attributionControl: false
       }).setView([state.userLocation.lat, state.userLocation.lng], 13);
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19
+      L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 20
       }).addTo(miniMap);
 
       miniRouteLayer = L.layerGroup().addTo(miniMap);
@@ -464,6 +485,11 @@
       );
     }
 
+    if (activeRadiusKm !== 'all') {
+      const maxKm = Number(activeRadiusKm);
+      list = list.filter((r) => calcDistanceKm(r) <= maxKm);
+    }
+
     if (sortBy === 'rating') list.sort((a, b) => b.rating - a.rating);
     else if (sortBy === 'distance') list.sort((a, b) => calcDistanceKm(a) - calcDistanceKm(b));
     else if (sortBy === 'reviews') list.sort((a, b) => b.reviewCount - a.reviewCount);
@@ -485,6 +511,8 @@
       grid.querySelector('#emptyClearBtn').addEventListener('click', () => {
         activeCategoryFilter = 'ทั้งหมด';
         activeSearchQuery = '';
+        activeRadiusKm = 'all';
+        document.getElementById('searchRadiusSelect').value = 'all';
         document.getElementById('globalSearchInput').value = '';
         document.getElementById('clearSearchBtn').classList.remove('visible');
         renderSearchView();
@@ -673,10 +701,26 @@
     if (typeof L === 'undefined') return false;
     if (!fullMap) {
       fullMap = L.map('fullLeafletMap', { zoomControl: true }).setView([state.userLocation.lat, state.userLocation.lng], 12);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+
+      const googleStreet = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        attribution: '&copy; Google Maps',
+        maxZoom: 20
+      });
+      const googleHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        attribution: '&copy; Google Maps Satellite',
+        maxZoom: 20
+      });
+      const cartoVoyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap &copy; CARTO',
         maxZoom: 19
-      }).addTo(fullMap);
+      });
+
+      googleStreet.addTo(fullMap);
+      L.control.layers({
+        'Google Maps (ถนน)': googleStreet,
+        'Google Maps (ดาวเทียม)': googleHybrid,
+        'แผนที่สว่าง (CARTO)': cartoVoyager
+      }, null, { position: 'topleft' }).addTo(fullMap);
 
       fullRouteLayer = L.layerGroup().addTo(fullMap);
       fullPinsLayer = L.layerGroup().addTo(fullMap);
@@ -770,6 +814,16 @@
       L.marker([state.userLocation.lat, state.userLocation.lng], { icon: userIcon })
         .bindTooltip(`ตำแหน่งของคุณ: ${state.userLocation.name}`)
         .addTo(fullUserLayer);
+
+      if (nearbyFocusMode) {
+        L.circle([state.userLocation.lat, state.userLocation.lng], {
+          radius: 15000,
+          color: '#2D8EFF',
+          weight: 1.5,
+          fillColor: '#2D8EFF',
+          fillOpacity: 0.08
+        }).addTo(fullUserLayer);
+      }
     }
 
     list.forEach((rest) => {
@@ -1164,6 +1218,60 @@
     }
   }
 
+  function findRestaurantsNearMe(targetView) {
+    const applyNearMe = () => {
+      const sorted = [...state.restaurants].sort((a, b) => calcDistanceKm(a) - calcDistanceKm(b));
+      const nearest = sorted[0];
+      if (nearest) activeMapRestId = nearest.id;
+
+      if (targetView === 'search') {
+        activeCategoryFilter = 'ทั้งหมด';
+        activeSearchQuery = '';
+        activeRadiusKm = 'all';
+        document.getElementById('searchRadiusSelect').value = 'all';
+        document.getElementById('searchSortSelect').value = 'distance';
+        document.getElementById('globalSearchInput').value = '';
+        document.getElementById('clearSearchBtn').classList.remove('visible');
+        switchView('search');
+      } else {
+        nearbyFocusMode = true;
+        activeMapRegion = 'ทั่วประเทศ';
+        activeMapFilter = 'ทั้งหมด';
+        switchView('map');
+      }
+      if (nearest) {
+        showToast(`พบร้านใกล้คุณที่สุด: ${nearest.name} (${calcDistanceKm(nearest)} กม.)`);
+      }
+    };
+
+    if (!navigator.geolocation) {
+      applyNearMe();
+      return;
+    }
+
+    showToast('กำลังค้นหาตำแหน่ง GPS ปัจจุบันของคุณ...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(5));
+        const lng = Number(pos.coords.longitude.toFixed(5));
+        state.userLocation = {
+          name: `GPS ของฉัน (${lat.toFixed(3)}, ${lng.toFixed(3)})`,
+          lat,
+          lng,
+          isDefault: false
+        };
+        saveState();
+        renderAll();
+        applyNearMe();
+      },
+      () => {
+        applyNearMe();
+        showToast('ใช้ตำแหน่งปัจจุบันบนแผนที่ในการหาร้านใกล้คุณ');
+      },
+      { enableHighAccuracy: true, timeout: 6000 }
+    );
+  }
+
   function renderAll() {
     updateLocationDisplay();
     updateReviewBadge();
@@ -1293,7 +1401,15 @@
       });
     });
 
-    document.getElementById('heroMapBtn').addEventListener('click', () => switchView('map'));
+    document.getElementById('heroMapBtn').addEventListener('click', () => {
+      nearbyFocusMode = false;
+      activeMapRegion = 'ทั่วประเทศ';
+      switchView('map');
+      setTimeout(() => {
+        if (fullMap) fullMap.fitBounds([[5.8, 97.4], [20.4, 105.5]]);
+      }, 150);
+    });
+    document.getElementById('heroNearbyBtn').addEventListener('click', () => findRestaurantsNearMe('search'));
     document.getElementById('openFullMapBtn').addEventListener('click', () => switchView('map'));
     document.getElementById('seeAllRecommendedBtn').addEventListener('click', () => {
       activeCategoryFilter = 'ทั้งหมด';
@@ -1373,8 +1489,10 @@
       if (isMapPickMode) showToast('คลิกจุดบนแผนที่เพื่อปักหมุดตำแหน่งร้านใหม่');
     });
 
+    document.getElementById('mapNearMeBtn').addEventListener('click', () => findRestaurantsNearMe('map'));
     document.getElementById('mapUseRealGpsBtn').addEventListener('click', () => triggerRealGps(true));
     document.getElementById('mapShowThailandBtn').addEventListener('click', () => {
+      nearbyFocusMode = false;
       activeMapRegion = 'ทั่วประเทศ';
       activeMapFilter = 'ทั้งหมด';
       renderFullMapView();
@@ -1385,6 +1503,11 @@
       document.getElementById('gpsStepsCard').style.display = 'none';
     });
 
+    document.getElementById('searchNearMeBtn').addEventListener('click', () => findRestaurantsNearMe('search'));
+    document.getElementById('searchRadiusSelect').addEventListener('change', (e) => {
+      activeRadiusKm = e.target.value;
+      renderSearchView();
+    });
     document.getElementById('searchSortSelect').addEventListener('change', renderSearchView);
     document.getElementById('searchViewAddBtn').addEventListener('click', openAddModal);
 
