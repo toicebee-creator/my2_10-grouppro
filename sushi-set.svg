@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3E2819"/>
+      <stop offset="100%" stop-color="#22150D"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#383B40"/>
+      <stop offset="100%" stop-color="#232529"/>
+    </linearGradient>
+    <linearGradient id="salmon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF8E63"/>
+      <stop offset="100%" stop-color="#E85A34"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <circle cx="520" cy="80" r="140" fill="#F4C43F" opacity="0.08"/>
+  <circle cx="110" cy="340" r="120" fill="#E85D4A" opacity="0.08"/>
+  <!-- Wooden slate board -->
+  <rect x="88" y="88" width="464" height="252" rx="18" fill="url(#slate)" stroke="#504A44" stroke-width="4"/>
+  <!-- Bamboo leaf -->
+  <path d="M125 275c32-55 110-70 165-45-35 50-108 66-165 45z" fill="#5D8C4A"/>
+  <!-- Nigiri 1 -->
+  <g transform="translate(155,140)">
+    <rect x="0" y="26" width="110" height="52" rx="22" fill="#FFFDF7" stroke="#2D2218" stroke-width="4"/>
+    <path d="M-4 32c0-24 25-36 59-36s59 12 59 36c-18 10-100 10-118 0z" fill="url(#salmon)" stroke="#2D2218" stroke-width="4"/>
+    <path d="M22 4l14 26M52 0l14 28M80 4l12 24" stroke="#FFC4A8" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- Nigiri 2 -->
+  <g transform="translate(300,140)">
+    <rect x="0" y="26" width="110" height="52" rx="22" fill="#FFFDF7" stroke="#2D2218" stroke-width="4"/>
+    <path d="M-4 32c0-24 25-36 59-36s59 12 59 36c-18 10-100 10-118 0z" fill="#D9483B" stroke="#2D2218" stroke-width="4"/>
+    <rect x="44" y="-4" width="22" height="82" rx="4" fill="#2A3528"/>
+  </g>
+  <!-- Maki Rolls -->
+  <g transform="translate(310,248)">
+    <circle cx="35" cy="30" r="28" fill="#2A3528" stroke="#1B1917" stroke-width="3"/>
+    <circle cx="35" cy="30" r="21" fill="#FFFDF7"/>
+    <circle cx="35" cy="30" r="9" fill="#F26F45"/>
+    <circle cx="105" cy="30" r="28" fill="#2A3528" stroke="#1B1917" stroke-width="3"/>
+    <circle cx="105" cy="30" r="21" fill="#FFFDF7"/>
+    <circle cx="105" cy="30" r="9" fill="#70A84B"/>
+  </g>
+  <!-- Wasabi & Ginger -->
+  <circle cx="485" cy="175" r="22" fill="#8CC152" stroke="#2D2218" stroke-width="3"/>
+  <path d="M465 250c12-18 35-18 45 0-14 14-32 14-45 0z" fill="#F7B2B7" stroke="#2D2218" stroke-width="3"/>
+  <!-- Chopsticks -->
+  <path d="M120 365L515 318M124 382L518 332" stroke="#C98B4B" stroke-width="9" stroke-linecap="round"/>
+</svg>
