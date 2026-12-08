@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FoodReview — รีวิวร้านอาหาร ใกล้ตัวคุณ</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -182,20 +183,7 @@
               <span>เลือกตำแหน่งของคุณ</span>
               <button type="button" class="pin-pick-btn" id="detectGpsBtn">จับ GPS จริง</button>
             </h4>
-            <div class="popover-list" id="districtOptions">
-              <button class="popover-item" data-district="สยาม / ปทุมวัน" data-x="36" data-y="63">
-                <span>📍</span>
-                <div><strong>สยาม / ปทุมวัน (ค่าเริ่มต้น)</strong><br /><span style="color:var(--muted)">ใกล้ร้านครัวบ้านนา 0.8 กม.</span></div>
-              </button>
-              <button class="popover-item" data-district="อารีย์ / พหลโยธิน" data-x="48" data-y="34">
-                <span>📍</span>
-                <div><strong>อารีย์ / พหลโยธิน</strong><br /><span style="color:var(--muted)">ย่านคาเฟ่ &amp; ร้านอาหารญี่ปุ่น</span></div>
-              </button>
-              <button class="popover-item" data-district="ทองหล่อ / เอกมัย" data-x="74" data-y="68">
-                <span>📍</span>
-                <div><strong>ทองหล่อ / เอกมัย</strong><br /><span style="color:var(--muted)">ร้านนั่งชิลล์และของหวานยอดนิยม</span></div>
-              </button>
-            </div>
+            <div class="popover-list" id="districtOptions"></div>
           </div>
 
           <!-- Notifications Popover -->
@@ -311,27 +299,15 @@
               </div>
 
               <div class="mini-map-canvas" id="miniMapCanvas">
-                <!-- Vector Stylized Bangkok Map Background -->
-                <svg class="map-svg-bg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+                <div id="miniLeafletMap" class="leaflet-host"></div>
+                <!-- Offline Fallback Vector Map -->
+                <svg class="map-svg-bg" id="miniFallbackSvg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true" style="display:none">
                   <rect width="400" height="220" fill="#F2EDE1" />
-                  <!-- Green Park Areas -->
                   <path d="M0 0h105l-25 65H0V0z" fill="#D5E3C2" />
                   <path d="M295 140h105v80H265l30-80z" fill="#D5E3C2" />
-                  <path d="M225 0h175v45l-135 20L225 0z" fill="#DDE8CD" />
-                  <!-- Canal / Soft Water -->
                   <path d="M-10 150 Q120 110 210 175 T410 130" stroke="#CBE3EE" stroke-width="14" fill="none" />
-                  <!-- Street Grid -->
-                  <path d="M-10 55 L410 95 M65 -10 L130 230 M205 -10 L175 230 M-10 185 L410 155 M295 -10 L335 230" stroke="#FFFFFF" stroke-width="9" fill="none" />
-                  <path d="M120 70 L280 35 M95 140 L315 110" stroke="#FFFFFF" stroke-width="5" fill="none" />
-                  <!-- Dashed Blue Route Line -->
-                  <path id="miniRoutePath" d="M144 139 Q175 180 218 110" stroke="#2D8EFF" stroke-width="3" stroke-dasharray="5 5" fill="none" stroke-linecap="round" />
+                  <path d="M-10 55 L410 95 M65 -10 L130 230 M205 -10 L175 230 M-10 185 L410 155" stroke="#FFFFFF" stroke-width="9" fill="none" />
                 </svg>
-
-                <!-- User Blue Dot -->
-                <div class="user-gps-dot" id="miniUserDot" style="left: 36%; top: 63%;" title="ตำแหน่งของคุณ"></div>
-
-                <!-- Dynamic Pins Container -->
-                <div id="miniMapPins"></div>
 
                 <!-- Floating Active Restaurant Popup -->
                 <div class="map-floating-popup" id="miniMapPopup" role="button" tabindex="0">
@@ -577,12 +553,16 @@
 
       <!-- ===== VIEW 3: FULL GPS NAVIGATION MAP ===== -->
       <section class="view-section" id="view-map">
-        <div class="view-toolbar">
-          <div class="filter-pills" id="mapFilterPills"></div>
-          <div style="display:flex;align-items:center;gap:10px">
-            <button class="btn-cancel" id="mapUseRealGpsBtn">📍 อัปเดตตำแหน่ง GPS</button>
-            <button class="btn-submit-gold" id="mapTogglePickModeBtn">📌 ปักหมุดเพิ่มร้านใหม่</button>
+        <div class="view-toolbar" style="flex-direction:column;align-items:stretch;gap:10px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+            <div class="filter-pills" id="mapRegionPills"></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button class="btn-cancel" id="mapUseRealGpsBtn">📍 เปิด GPS เรียลไทม์</button>
+              <button class="btn-cancel" id="mapShowThailandBtn">🗺️ ดูทั่วประเทศไทย</button>
+              <button class="btn-submit-gold" id="mapTogglePickModeBtn">📌 ปักหมุดเพิ่มร้านใหม่</button>
+            </div>
           </div>
+          <div class="filter-pills" id="mapFilterPills"></div>
         </div>
 
         <div class="full-map-layout">
@@ -590,21 +570,19 @@
 
           <div class="full-map-stage" id="fullMapStage">
             <div class="map-pick-hint" id="mapPickHint" style="display:none">
-              คลิกบนแผนที่เพื่อเลือกพิกัดสำหรับร้านใหม่ของคุณ
+              คลิกบนแผนที่เพื่อเลือกพิกัด (Lat/Lng) สำหรับร้านใหม่ของคุณ
             </div>
-            <svg class="map-svg-bg" viewBox="0 0 800 560" preserveAspectRatio="none" aria-hidden="true">
-              <rect width="800" height="560" fill="#F2EDE1" />
-              <path d="M0 0h210l-45 145H0V0z" fill="#D5E3C2" />
-              <path d="M590 360h210v200H525l65-200z" fill="#D5E3C2" />
-              <path d="M440 0h360v115l-280 50L440 0z" fill="#DDE8CD" />
-              <path d="M-20 385 Q240 280 420 445 T820 330" stroke="#CBE3EE" stroke-width="26" fill="none" />
-              <path d="M-20 135 L820 230 M135 -20 L260 580 M415 -20 L355 580 M-20 470 L820 390 M595 -20 L670 580" stroke="#FFFFFF" stroke-width="16" fill="none" />
-              <path d="M240 175 L560 90 M190 355 L635 280" stroke="#FFFFFF" stroke-width="10" fill="none" />
-              <path id="fullRoutePath" d="M288 352 Q360 440 436 280" stroke="#2D8EFF" stroke-width="5" stroke-dasharray="9 8" fill="none" stroke-linecap="round" />
-            </svg>
 
-            <div class="user-gps-dot" id="fullUserDot" style="left:36%; top:63%; width:18px; height:18px" title="ตำแหน่งของคุณ"></div>
-            <div id="fullMapPins"></div>
+            <div id="fullLeafletMap" class="leaflet-host"></div>
+
+            <!-- Turn-by-turn GPS Navigation Steps Drawer -->
+            <div class="gps-steps-card" id="gpsStepsCard" style="display:none">
+              <div class="gps-steps-head">
+                <strong id="gpsStepsTitle">🧭 เส้นทางนำทาง GPS</strong>
+                <button type="button" class="panel-close-btn" id="closeGpsStepsBtn" title="ซ่อนขั้นตอน">×</button>
+              </div>
+              <div class="gps-steps-list" id="gpsStepsList"></div>
+            </div>
 
             <!-- Navigation Route Status Banner -->
             <div class="map-route-banner" id="mapRouteBanner"></div>
@@ -800,6 +778,7 @@
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack"></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

@@ -2000,3 +2000,124 @@ img {
     display: none;
   }
 }
+
+/* ===== Leaflet Map & Real GPS Turn-by-Turn Navigation ===== */
+.leaflet-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.mini-map-canvas .leaflet-control-attribution {
+  display: none;
+}
+
+.full-map-stage .leaflet-control-attribution {
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.leaflet-div-pin {
+  background: transparent;
+  border: none;
+}
+
+.gps-user-pulse {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2D8EFF;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 6px rgba(45, 142, 255, 0.28);
+  animation: pulseGps 2s infinite;
+}
+
+.gps-car-marker {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #3A2516;
+  color: #F4C43F;
+  border: 2.5px solid #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.gps-steps-card {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 295px;
+  max-height: 330px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 450;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.gps-steps-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  background: var(--bg-shell);
+}
+
+.gps-steps-list {
+  padding: 8px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gps-step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: var(--bg-shell);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.gps-step-row.active-step {
+  background: var(--bg-peach);
+  font-weight: 600;
+}
+
+.province-chip {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--brown-mid);
+  background: var(--gold-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 3px;
+  align-self: flex-start;
+}
+
+.map-floating-popup,
+.map-recenter-btn,
+.map-route-banner,
+.map-pick-hint {
+  z-index: 500;
+}
+
+.full-map-stage.picking-mode .leaflet-container {
+  cursor: crosshair !important;
+}

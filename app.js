@@ -1,8 +1,7 @@
 (() => {
-  const STORAGE_KEY = 'foodreview_state_v1';
+  const STORAGE_KEY = 'foodreview_state_v2';
   const DATA = window.FOODREVIEW_DATA;
 
-  // Fallback SVG data-URI food cards for categories without photo files
   function createSvgFoodFallback(label, bg1, bg2, emoji) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
       <defs>
@@ -34,7 +33,7 @@
       restaurants: JSON.parse(JSON.stringify(DATA.restaurants)),
       favorites: [...DATA.initialFavorites],
       myReviews: JSON.parse(JSON.stringify(DATA.initialMyReviews)),
-      userLocation: { name: 'สยาม / ปทุมวัน', x: 36, y: 63 },
+      userLocation: { name: 'สยาม / ปทุมวัน (กรุงเทพฯ)', lat: 13.7462, lng: 100.5347, isDefault: true },
       settings: {
         userName: 'คุณนักชิม (Foodie)',
         favCategory: 'อาหารไทย',
@@ -53,7 +52,9 @@
         restaurants: Array.isArray(parsed.restaurants) && parsed.restaurants.length ? parsed.restaurants : getDefaultState().restaurants,
         favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [...DATA.initialFavorites],
         myReviews: Array.isArray(parsed.myReviews) ? parsed.myReviews : getDefaultState().myReviews,
-        userLocation: parsed.userLocation || { name: 'สยาม / ปทุมวัน', x: 36, y: 63 },
+        userLocation: parsed.userLocation && typeof parsed.userLocation.lat === 'number'
+          ? parsed.userLocation
+          : getDefaultState().userLocation,
         settings: Object.assign(getDefaultState().settings, parsed.settings || {})
       };
     } catch {
@@ -65,8 +66,9 @@
   let currentView = 'home';
   let activeSearchQuery = '';
   let activeCategoryFilter = 'ทั้งหมด';
+  let activeMapRegion = 'ทั่วประเทศ';
   let activeMapFilter = 'ทั้งหมด';
-  let activeMapRestId = 'rest-4'; // ร้านครัวบ้านนา highlighted initially on mini map
+  let activeMapRestId = 'rest-4';
   let detailOpenRestId = null;
   let detailRatingValue = 5;
   let homeFormRating = 0;
@@ -76,33 +78,58 @@
   let pickedCoordsForHome = null;
   let isMapPickMode = false;
 
+  // Leaflet & GPS Runtime
+  let miniMap = null;
+  let miniPinsLayer = null;
+  let miniRouteLayer = null;
+  let fullMap = null;
+  let fullPinsLayer = null;
+  let fullRouteLayer = null;
+  let fullUserLayer = null;
+  let gpsWatchId = null;
+  let simTimer = null;
+  let simMarker = null;
+  let lastRouteCoords = [];
+  let lastRouteSteps = [];
+  let routeRequestSeq = 0;
+
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      // Ignore storage quota errors cleanly
+    } catch {
+      // Ignore storage quota issues
     }
   }
 
-  // ===== Helpers =====
+  // ===== Geo & Formatting Helpers =====
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function calcDistanceKm(rest) {
+    if (state.userLocation.isDefault && typeof rest.distanceKm === 'number' && !state.settings.autoDistance) {
+      return rest.distanceKm;
+    }
+    if (state.userLocation.isDefault && typeof rest.distanceKm === 'number') {
+      return rest.distanceKm;
+    }
+    const km = haversineKm(state.userLocation.lat, state.userLocation.lng, rest.lat, rest.lng);
+    return Number(Math.max(0.1, km).toFixed(1));
+  }
+
   function formatReviewCount(num) {
     if (num >= 1000) {
       const k = (num / 1000).toFixed(1).replace(/\.0$/, '');
       return `${k}k รีวิว`;
     }
     return `${num} รีวิว`;
-  }
-
-  function calcDistanceKm(rest) {
-    if (!state.settings.autoDistance) return rest.distanceKm;
-    // Keep original distance at default Siam/Pathumwan location so numbers match mockup accurately
-    if (state.userLocation.x === 36 && state.userLocation.y === 63 && typeof rest.distanceKm === 'number') {
-      return rest.distanceKm;
-    }
-    const dx = (rest.mapX - state.userLocation.x) * 0.065;
-    const dy = (rest.mapY - state.userLocation.y) * 0.055;
-    const dist = Math.max(0.3, Math.sqrt(dx * dx + dy * dy));
-    return Number(dist.toFixed(1));
   }
 
   function escapeHtml(str) {
@@ -124,13 +151,11 @@
       el.style.transform = 'translateY(8px)';
       el.style.transition = 'all 0.2s ease';
       setTimeout(() => el.remove(), 220);
-    }, 3000);
+    }, 3200);
   }
 
   function getImageFallbackForCategory(category) {
-    const fallback = CATEGORY_FALLBACKS[category];
-    if (fallback) return fallback;
-    return createSvgFoodFallback(category || 'ร้านอาหาร', '#F4A836', '#C86D2D', '🍽️');
+    return CATEGORY_FALLBACKS[category] || createSvgFoodFallback(category || 'ร้านอาหาร', '#F4A836', '#C86D2D', '🍽️');
   }
 
   function handleImgError(imgEl, category) {
@@ -148,6 +173,17 @@
     imgEl.src = createSvgFoodFallback(category || 'FoodReview', '#E59A3C', '#8B4E1D', emojiMap[category] || '🍽️');
   }
 
+  function createPinSvg(isActive) {
+    const fill = isActive ? '#D94330' : '#E85D4A';
+    const size = isActive ? 34 : 27;
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" style="filter: drop-shadow(0 3px 5px rgba(45,20,10,0.34));">
+        <path d="M16 2C9.9 2 5 6.9 5 13c0 8.2 11 17 11 17s11-8.8 11-17c0-6.1-4.9-11-11-11z" fill="${fill}" stroke="#FFFFFF" stroke-width="2"/>
+        <circle cx="16" cy="12.5" r="4" fill="#FFFFFF"/>
+      </svg>
+    `;
+  }
+
   // ===== View Switching =====
   function switchView(viewName) {
     currentView = viewName;
@@ -159,14 +195,20 @@
     });
     document.getElementById('sidebar').classList.remove('open');
 
+    if (viewName === 'home' && miniMap) {
+      setTimeout(() => miniMap.invalidateSize(), 80);
+    }
     if (viewName === 'search') renderSearchView();
-    if (viewName === 'map') renderFullMapView();
+    if (viewName === 'map') {
+      renderFullMapView();
+      if (fullMap) setTimeout(() => fullMap.invalidateSize(), 90);
+    }
     if (viewName === 'reviews') renderMyReviewsView();
     if (viewName === 'settings') renderSettingsView();
   }
 
   // ===== Restaurant Card Builder =====
-  function createRestaurantCard(rest) {
+  function createRestaurantCard(rest, showProvince = false) {
     const isFav = state.favorites.includes(rest.id);
     const dist = calcDistanceKm(rest);
     const card = document.createElement('article');
@@ -182,6 +224,7 @@
         </button>
       </div>
       <div class="card-body">
+        ${showProvince && rest.province ? `<span class="province-chip">📍 ${escapeHtml(rest.province)}</span>` : ''}
         <h4 class="card-title">${escapeHtml(rest.name)}</h4>
         <div class="card-rating">
           <span class="star-icon">★</span>
@@ -235,14 +278,10 @@
     const grid = document.getElementById('recommendedGrid');
     grid.innerHTML = '';
 
-    // Show user-added restaurants first if any, plus weekly featured up to 3 cards matching mockup
     const userAdded = state.restaurants.filter((r) => r.isUserAdded);
     const weekly = state.restaurants.filter((r) => r.featuredWeekly && !r.isUserAdded);
     const toDisplay = [...userAdded, ...weekly].slice(0, 3);
-
-    toDisplay.forEach((rest) => {
-      grid.appendChild(createRestaurantCard(rest));
-    });
+    toDisplay.forEach((rest) => grid.appendChild(createRestaurantCard(rest, false)));
   }
 
   function renderCategories() {
@@ -264,57 +303,60 @@
     });
   }
 
-  function createPinSvg(isActive) {
-    const fill = isActive ? '#D94330' : '#E85D4A';
-    const size = isActive ? 32 : 26;
-    return `
-      <svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" style="filter: drop-shadow(0 3px 5px rgba(45,20,10,0.28));">
-        <path d="M16 2C9.9 2 5 6.9 5 13c0 8.2 11 17 11 17s11-8.8 11-17c0-6.1-4.9-11-11-11z" fill="${fill}" stroke="#FFFFFF" stroke-width="2"/>
-        <circle cx="16" cy="12.5" r="4" fill="#FFFFFF"/>
-      </svg>
-    `;
+  function renderPresetLocations() {
+    const host = document.getElementById('districtOptions');
+    host.innerHTML = '';
+    DATA.presetLocations.forEach((loc) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'popover-item';
+      btn.innerHTML = `
+        <span>📍</span>
+        <div><strong>${escapeHtml(loc.name)}</strong><br /><span style="color:var(--muted)">${escapeHtml(loc.sub)}</span></div>
+      `;
+      btn.addEventListener('click', () => {
+        stopLiveGpsWatch();
+        state.userLocation = {
+          name: loc.name,
+          lat: loc.lat,
+          lng: loc.lng,
+          isDefault: loc.lat === 13.7462
+        };
+        saveState();
+        document.getElementById('locationPopover').classList.remove('open');
+        renderAll();
+        if (miniMap) miniMap.setView([loc.lat, loc.lng], 13);
+        showToast(`เปลี่ยนตำแหน่งเป็น "${loc.name}"`);
+      });
+      host.appendChild(btn);
+    });
   }
 
-  function updateRouteSvg(pathEl, svgW, svgH, ux, uy, tx, ty) {
-    const x1 = (ux / 100) * svgW;
-    const y1 = (uy / 100) * svgH;
-    const x2 = (tx / 100) * svgW;
-    const y2 = (ty / 100) * svgH;
-    const cx = (x1 + x2) / 2 + (y2 - y1) * 0.25;
-    const cy = (y1 + y2) / 2 - (x2 - x1) * 0.18;
-    pathEl.setAttribute('d', `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+  // ===== Leaflet Mini Map (Home) =====
+  function ensureMiniMap() {
+    if (typeof L === 'undefined') {
+      document.getElementById('miniFallbackSvg').style.display = 'block';
+      return false;
+    }
+    if (!miniMap) {
+      miniMap = L.map('miniLeafletMap', {
+        zoomControl: false,
+        attributionControl: false
+      }).setView([state.userLocation.lat, state.userLocation.lng], 13);
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19
+      }).addTo(miniMap);
+
+      miniRouteLayer = L.layerGroup().addTo(miniMap);
+      miniPinsLayer = L.layerGroup().addTo(miniMap);
+    }
+    return true;
   }
 
   function renderMiniMap() {
-    const pinsHost = document.getElementById('miniMapPins');
-    const userDot = document.getElementById('miniUserDot');
-    const routePath = document.getElementById('miniRoutePath');
-    pinsHost.innerHTML = '';
-
-    userDot.style.left = `${state.userLocation.x}%`;
-    userDot.style.top = `${state.userLocation.y}%`;
-
-    const visiblePins = state.restaurants.slice(0, 6);
-    let activeRest = state.restaurants.find((r) => r.id === activeMapRestId) || state.restaurants[0];
-
-    visiblePins.forEach((rest) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const isAct = rest.id === activeRest.id;
-      btn.className = `map-pin ${isAct ? 'active' : ''}`;
-      btn.style.left = `${rest.mapX}%`;
-      btn.style.top = `${rest.mapY}%`;
-      btn.title = `${rest.name} (${rest.rating} ★)`;
-      btn.innerHTML = createPinSvg(isAct);
-      btn.addEventListener('click', () => {
-        activeMapRestId = rest.id;
-        renderMiniMap();
-      });
-      pinsHost.appendChild(btn);
-    });
-
+    const activeRest = state.restaurants.find((r) => r.id === activeMapRestId) || state.restaurants[0];
     if (activeRest) {
-      updateRouteSvg(routePath, 400, 220, state.userLocation.x, state.userLocation.y, activeRest.mapX, activeRest.mapY);
       const popupImg = document.getElementById('miniPopupImg');
       popupImg.dataset.fallbackApplied = '';
       popupImg.src = activeRest.image;
@@ -323,6 +365,61 @@
       document.getElementById('miniPopupRating').textContent = Number(activeRest.rating).toFixed(1);
       document.getElementById('miniPopupCount').textContent = `(${formatReviewCount(activeRest.reviewCount)})`;
       document.getElementById('miniPopupDist').textContent = `${calcDistanceKm(activeRest)} กม.`;
+    }
+
+    if (!ensureMiniMap()) return;
+    miniPinsLayer.clearLayers();
+    miniRouteLayer.clearLayers();
+
+    // User GPS pulsing marker
+    const userIcon = L.divIcon({
+      className: 'leaflet-div-pin',
+      html: '<div class="gps-user-pulse"></div>',
+      iconSize: [16, 16],
+      iconAnchor: [8, 8]
+    });
+    L.marker([state.userLocation.lat, state.userLocation.lng], { icon: userIcon })
+      .bindTooltip('ตำแหน่งของคุณ')
+      .addTo(miniPinsLayer);
+
+    // Nearby pins (closest 8 to user location)
+    const nearby = [...state.restaurants]
+      .sort((a, b) => calcDistanceKm(a) - calcDistanceKm(b))
+      .slice(0, 8);
+
+    nearby.forEach((rest) => {
+      const isAct = activeRest && rest.id === activeRest.id;
+      const icon = L.divIcon({
+        className: 'leaflet-div-pin',
+        html: createPinSvg(isAct),
+        iconSize: isAct ? [34, 34] : [27, 27],
+        iconAnchor: isAct ? [17, 32] : [13, 26]
+      });
+      const marker = L.marker([rest.lat, rest.lng], { icon }).addTo(miniPinsLayer);
+      marker.on('click', () => {
+        activeMapRestId = rest.id;
+        renderMiniMap();
+      });
+    });
+
+    if (activeRest) {
+      L.polyline(
+        [
+          [state.userLocation.lat, state.userLocation.lng],
+          [activeRest.lat, activeRest.lng]
+        ],
+        { color: '#2D8EFF', weight: 3.5, dashArray: '6 6', opacity: 0.9 }
+      ).addTo(miniRouteLayer);
+
+      const bounds = L.latLngBounds([
+        [state.userLocation.lat, state.userLocation.lng],
+        [activeRest.lat, activeRest.lng]
+      ]);
+      if (calcDistanceKm(activeRest) < 30) {
+        miniMap.fitBounds(bounds.pad(0.45), { maxZoom: 14, animate: false });
+      } else {
+        miniMap.setView([state.userLocation.lat, state.userLocation.lng], 12);
+      }
     }
   }
 
@@ -360,6 +457,8 @@
         (r) =>
           r.name.toLowerCase().includes(q) ||
           r.category.toLowerCase().includes(q) ||
+          (r.province && r.province.toLowerCase().includes(q)) ||
+          (r.region && r.region.toLowerCase().includes(q)) ||
           (r.address && r.address.toLowerCase().includes(q)) ||
           (r.description && r.description.toLowerCase().includes(q))
       );
@@ -370,8 +469,8 @@
     else if (sortBy === 'reviews') list.sort((a, b) => b.reviewCount - a.reviewCount);
 
     summaryTitle.textContent = activeSearchQuery.trim()
-      ? `ผลการค้นหา "${activeSearchQuery.trim()}" (${list.length} ร้าน)`
-      : `${activeCategoryFilter === 'ทั้งหมด' ? 'ร้านอาหารทั้งหมด' : activeCategoryFilter} (${list.length} ร้าน)`;
+      ? `ผลการค้นหา "${activeSearchQuery.trim()}" (${list.length} ร้านทั่วไทย)`
+      : `${activeCategoryFilter === 'ทั้งหมด' ? 'ร้านอาหารแนะนำทั่วประเทศไทย' : activeCategoryFilter} (${list.length} ร้าน)`;
 
     grid.innerHTML = '';
     if (!list.length) {
@@ -379,7 +478,7 @@
         <div class="panel-card" style="grid-column:1/-1;text-align:center;padding:38px 20px">
           <div style="font-size:36px;margin-bottom:8px">🍽️</div>
           <h4 style="margin-bottom:6px">ไม่พบร้านอาหารที่ตรงกับเงื่อนไข</h4>
-          <p style="font-size:13px;color:var(--muted);margin-bottom:14px">ลองเปลี่ยนคำค้นหา หมวดหมู่ หรือเพิ่มร้านอาหารนี้เข้าสู่ระบบได้เลย</p>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px">ลองเปลี่ยนคำค้นหา ชื่อจังหวัด หมวดหมู่ หรือเพิ่มร้านใหม่เข้าสู่ระบบ</p>
           <button type="button" class="btn-submit-gold" id="emptyClearBtn">แสดงร้านทั้งหมด</button>
         </div>
       `;
@@ -393,22 +492,241 @@
       return;
     }
 
-    list.forEach((rest) => grid.appendChild(createRestaurantCard(rest)));
+    list.forEach((rest) => grid.appendChild(createRestaurantCard(rest, true)));
   }
 
-  // ===== Full GPS Map View =====
+  // ===== OSRM Turn-by-Turn GPS Navigation =====
+  function translateManeuverToThai(step) {
+    const m = step.maneuver || {};
+    const type = m.type || '';
+    const mod = m.modifier || '';
+    const road = step.name ? `เข้าสู่ ${step.name}` : '';
+    const distM = Math.round(step.distance || 0);
+    const distLabel = distM >= 1000 ? `${(distM / 1000).toFixed(1)} กม.` : `${distM} ม.`;
+
+    if (type === 'depart') return { icon: '🚩', text: `ออกเดินทาง${road ? ' ' + road : ''}`, dist: distLabel };
+    if (type === 'arrive') return { icon: '🏁', text: 'ถึงจุดหมายร้านอาหารแล้ว!', dist: '' };
+    if (type === 'roundabout' || type === 'rotary') return { icon: '🔄', text: `เข้าสู่วงเวียน${road ? ' ' + road : ''}`, dist: distLabel };
+
+    const dirMap = {
+      'left': { icon: '⬅️', label: 'เลี้ยวซ้าย' },
+      'slight left': { icon: '↖️', label: 'เบี่ยงซ้าย' },
+      'sharp left': { icon: '↙️', label: 'เลี้ยวซ้ายหักศอก' },
+      'right': { icon: '➡️', label: 'เลี้ยวขวา' },
+      'slight right': { icon: '↗️', label: 'เบี่ยงขวา' },
+      'sharp right': { icon: '↘️', label: 'เลี้ยวขวาหักศอก' },
+      'uturn': { icon: '↩️', label: 'กลับรถ' },
+      'straight': { icon: '⬆️', label: 'ตรงไปตามเส้นทาง' }
+    };
+    const d = dirMap[mod] || { icon: '⬆️', label: 'ตรงไป' };
+    return { icon: d.icon, text: `${d.label}${road ? ' ' + road : ''}`, dist: distLabel };
+  }
+
+  function stopDriveSimulation() {
+    if (simTimer) {
+      clearInterval(simTimer);
+      simTimer = null;
+    }
+    if (simMarker && fullMap) {
+      fullMap.removeLayer(simMarker);
+      simMarker = null;
+    }
+  }
+
+  function startDriveSimulation(destName) {
+    if (!fullMap || lastRouteCoords.length < 2) {
+      showToast('ไม่พบเส้นทางสำหรับจำลองการขับรถ');
+      return;
+    }
+    stopDriveSimulation();
+
+    const carIcon = L.divIcon({
+      className: 'leaflet-div-pin',
+      html: '<div class="gps-car-marker" title="กำลังนำทาง">🚗</div>',
+      iconSize: [30, 30],
+      iconAnchor: [15, 15]
+    });
+
+    let idx = 0;
+    const stepStride = Math.max(1, Math.floor(lastRouteCoords.length / 45));
+    simMarker = L.marker(lastRouteCoords[0], { icon: carIcon, zIndexOffset: 900 }).addTo(fullMap);
+    showToast(`🚗 เริ่มจำลองการนำทาง GPS ไปยัง "${destName}"`);
+
+    simTimer = setInterval(() => {
+      idx += stepStride;
+      if (idx >= lastRouteCoords.length - 1) {
+        simMarker.setLatLng(lastRouteCoords[lastRouteCoords.length - 1]);
+        clearInterval(simTimer);
+        simTimer = null;
+        showToast(`🏁 เดินทางถึง "${destName}" เรียบร้อยแล้ว!`);
+        return;
+      }
+      const pt = lastRouteCoords[idx];
+      simMarker.setLatLng(pt);
+      fullMap.panTo(pt, { animate: true, duration: 0.25 });
+    }, 180);
+  }
+
+  function renderGpsStepsCard(restName, steps) {
+    const card = document.getElementById('gpsStepsCard');
+    const listEl = document.getElementById('gpsStepsList');
+    document.getElementById('gpsStepsTitle').textContent = `🧭 นำทางไป ${restName}`;
+
+    if (!steps || !steps.length) {
+      card.style.display = 'none';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    steps.forEach((st, idx) => {
+      const row = document.createElement('div');
+      row.className = `gps-step-row ${idx === 0 ? 'active-step' : ''}`;
+      row.innerHTML = `
+        <span style="font-size:15px">${st.icon}</span>
+        <div style="flex:1">${escapeHtml(st.text)}</div>
+        ${st.dist ? `<span style="color:var(--muted);white-space:nowrap">${escapeHtml(st.dist)}</span>` : ''}
+      `;
+      listEl.appendChild(row);
+    });
+    card.style.display = 'flex';
+  }
+
+  async function drawRouteAndBanner(selected) {
+    const banner = document.getElementById('mapRouteBanner');
+    if (!selected) return;
+
+    const seq = ++routeRequestSeq;
+    const straightKm = calcDistanceKm(selected);
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${state.userLocation.lat},${state.userLocation.lng}&destination=${selected.lat},${selected.lng}&travelmode=driving`;
+
+    function setBannerHtml(distKm, etaMin, isRoadRoute) {
+      banner.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px">
+          <img src="${escapeHtml(selected.image)}" alt="${escapeHtml(selected.name)}" style="width:52px;height:52px;border-radius:11px;object-fit:cover" />
+          <div>
+            <div style="font-size:14.5px;font-weight:700">${escapeHtml(selected.name)} <span class="province-chip" style="margin-left:4px">${escapeHtml(selected.province || 'ไทย')}</span></div>
+            <div style="font-size:12px;color:var(--muted)">
+              ${isRoadRoute ? '🛣️ เส้นทางถนนจริง' : '📍 ระยะทางเส้นตรง'} จาก <strong>${escapeHtml(state.userLocation.name)}</strong> •
+              <strong style="color:var(--blue-gps)">${distKm} กม.</strong> (~${etaMin} นาที)
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-submit-gold" id="bannerSimNavBtn">🚗 จำลองนำทาง GPS</button>
+          <button type="button" class="btn-cancel" id="bannerDetailBtn">ดูรีวิวและรายละเอียด</button>
+          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-nav-brown" style="text-decoration:none">นำทาง Google Maps ↗</a>
+        </div>
+      `;
+      const bImg = banner.querySelector('img');
+      bImg.addEventListener('error', () => handleImgError(bImg, selected.category));
+      banner.querySelector('#bannerDetailBtn').addEventListener('click', () => openDetailModal(selected.id));
+      banner.querySelector('#bannerSimNavBtn').addEventListener('click', () => startDriveSimulation(selected.name));
+    }
+
+    setBannerHtml(straightKm, Math.max(3, Math.round(straightKm * 1.6)), false);
+
+    if (!fullMap) return;
+    fullRouteLayer.clearLayers();
+    stopDriveSimulation();
+
+    try {
+      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${state.userLocation.lng},${state.userLocation.lat};${selected.lng},${selected.lat}?overview=full&geometries=geojson&steps=true`;
+      const res = await fetch(osrmUrl);
+      if (!res.ok) throw new Error('OSRM failed');
+      const data = await res.json();
+      if (seq !== routeRequestSeq || !data.routes || !data.routes.length) return;
+
+      const route = data.routes[0];
+      lastRouteCoords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+      const roadKm = Number((route.distance / 1000).toFixed(1));
+      const etaMin = Math.max(2, Math.round(route.duration / 60));
+
+      // Draw outer halo + inner GPS blue route line
+      L.polyline(lastRouteCoords, { color: '#FFFFFF', weight: 8, opacity: 0.9 }).addTo(fullRouteLayer);
+      const line = L.polyline(lastRouteCoords, { color: '#2D8EFF', weight: 5, opacity: 0.95 }).addTo(fullRouteLayer);
+
+      if (activeMapRegion === 'ทั่วประเทศ' && roadKm > 120) {
+        fullMap.fitBounds(line.getBounds().pad(0.18));
+      } else {
+        fullMap.fitBounds(line.getBounds().pad(0.25), { maxZoom: 15 });
+      }
+
+      const rawSteps = (route.legs && route.legs[0] && route.legs[0].steps) || [];
+      lastRouteSteps = rawSteps.map(translateManeuverToThai);
+      renderGpsStepsCard(selected.name, lastRouteSteps);
+      setBannerHtml(roadKm, etaMin, true);
+    } catch {
+      // Graceful fallback if OSRM is offline
+      lastRouteCoords = [
+        [state.userLocation.lat, state.userLocation.lng],
+        [selected.lat, selected.lng]
+      ];
+      L.polyline(lastRouteCoords, { color: '#2D8EFF', weight: 4, dashArray: '8 8' }).addTo(fullRouteLayer);
+      renderGpsStepsCard(selected.name, [
+        { icon: '🚩', text: `ออกจาก ${state.userLocation.name}`, dist: `${straightKm} กม.` },
+        { icon: '🏁', text: `มุ่งหน้าไปยัง ${selected.name} (${selected.province || 'ไทย'})`, dist: '' }
+      ]);
+    }
+  }
+
+  function ensureFullMap() {
+    if (typeof L === 'undefined') return false;
+    if (!fullMap) {
+      fullMap = L.map('fullLeafletMap', { zoomControl: true }).setView([state.userLocation.lat, state.userLocation.lng], 12);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(fullMap);
+
+      fullRouteLayer = L.layerGroup().addTo(fullMap);
+      fullPinsLayer = L.layerGroup().addTo(fullMap);
+      fullUserLayer = L.layerGroup().addTo(fullMap);
+
+      fullMap.on('click', (e) => {
+        if (!isMapPickMode) return;
+        const lat = Number(e.latlng.lat.toFixed(5));
+        const lng = Number(e.latlng.lng.toFixed(5));
+        pickedCoordsForHome = { lat, lng };
+        isMapPickMode = false;
+        switchView('home');
+        const addrInput = document.getElementById('homeRestAddress');
+        if (!addrInput.value.trim()) {
+          addrInput.value = `พิกัด GPS: ${lat}, ${lng}`;
+        }
+        document.getElementById('homeAddPanel').classList.remove('collapsed');
+        document.getElementById('homeRestName').focus();
+        showToast(`ปักหมุดพิกัด (${lat}, ${lng}) สำเร็จ!`);
+      });
+    }
+    return true;
+  }
+
   function renderFullMapView() {
+    const regionHost = document.getElementById('mapRegionPills');
     const pillsHost = document.getElementById('mapFilterPills');
     const listHost = document.getElementById('fullMapList');
-    const pinsHost = document.getElementById('fullMapPins');
-    const userDot = document.getElementById('fullUserDot');
-    const routePath = document.getElementById('fullRoutePath');
-    const banner = document.getElementById('mapRouteBanner');
     const stage = document.getElementById('fullMapStage');
     const pickHint = document.getElementById('mapPickHint');
 
     stage.classList.toggle('picking-mode', isMapPickMode);
     pickHint.style.display = isMapPickMode ? 'block' : 'none';
+
+    regionHost.innerHTML = '';
+    DATA.regions.forEach((reg) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `filter-pill ${activeMapRegion === reg ? 'active' : ''}`;
+      btn.textContent = reg;
+      btn.addEventListener('click', () => {
+        activeMapRegion = reg;
+        renderFullMapView();
+        if (fullMap && fullPinsLayer.getLayers().length > 0) {
+          const group = L.featureGroup(fullPinsLayer.getLayers());
+          fullMap.fitBounds(group.getBounds().pad(0.25), { maxZoom: 13 });
+        }
+      });
+      regionHost.appendChild(btn);
+    });
 
     const choices = ['ทั้งหมด', ...DATA.categories.map((c) => c.id)];
     pillsHost.innerHTML = '';
@@ -425,6 +743,9 @@
     });
 
     let list = [...state.restaurants];
+    if (activeMapRegion !== 'ทั่วประเทศ') {
+      list = list.filter((r) => r.region === activeMapRegion);
+    }
     if (activeMapFilter !== 'ทั้งหมด') {
       list = list.filter((r) => r.category === activeMapFilter || (r.tags && r.tags.includes(activeMapFilter)));
     }
@@ -433,11 +754,23 @@
     const selected = list.find((r) => r.id === activeMapRestId) || list[0] || state.restaurants[0];
     if (selected) activeMapRestId = selected.id;
 
-    userDot.style.left = `${state.userLocation.x}%`;
-    userDot.style.top = `${state.userLocation.y}%`;
+    listHost.innerHTML = `<div style="font-size:13.5px;font-weight:700;padding:2px 4px">ร้านอาหารบนแผนที่ (${list.length} ร้าน)</div>`;
 
-    listHost.innerHTML = `<div style="font-size:13.5px;font-weight:700;padding:2px 4px">ร้านใกล้คุณ (${list.length})</div>`;
-    pinsHost.innerHTML = '';
+    const hasLeaflet = ensureFullMap();
+    if (hasLeaflet) {
+      fullPinsLayer.clearLayers();
+      fullUserLayer.clearLayers();
+
+      const userIcon = L.divIcon({
+        className: 'leaflet-div-pin',
+        html: '<div class="gps-user-pulse"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+      });
+      L.marker([state.userLocation.lat, state.userLocation.lng], { icon: userIcon })
+        .bindTooltip(`ตำแหน่งของคุณ: ${state.userLocation.name}`)
+        .addTo(fullUserLayer);
+    }
 
     list.forEach((rest) => {
       const isAct = selected && rest.id === selected.id;
@@ -449,8 +782,8 @@
       item.innerHTML = `
         <img src="${escapeHtml(rest.image)}" alt="${escapeHtml(rest.name)}" />
         <div style="min-width:0;flex:1">
-          <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(rest.name)}</div>
-          <div style="font-size:11.5px;color:var(--muted);margin:2px 0">${escapeHtml(rest.category)} • ★ ${Number(rest.rating).toFixed(1)}</div>
+          <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(rest.name)}</div>
+          <div style="font-size:11px;color:var(--muted);margin:2px 0">${escapeHtml(rest.province || 'ไทย')} • ${escapeHtml(rest.category)} • ★ ${Number(rest.rating).toFixed(1)}</div>
           <div style="font-size:11.5px;color:var(--brown-mid);font-weight:600">📍 ${dist} กม.</div>
         </div>
       `;
@@ -462,54 +795,28 @@
       });
       listHost.appendChild(item);
 
-      const pin = document.createElement('button');
-      pin.type = 'button';
-      pin.className = `map-pin ${isAct ? 'active' : ''}`;
-      pin.style.left = `${rest.mapX}%`;
-      pin.style.top = `${rest.mapY}%`;
-      pin.innerHTML = `
-        ${createPinSvg(isAct)}
-        <span style="position:absolute;left:50%;top:-22px;transform:translateX(-50%);background:rgba(58,37,22,0.9);color:#fff;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;white-space:nowrap;display:${isAct ? 'block' : 'none'}">
-          ${escapeHtml(rest.name)}
-        </span>
-      `;
-      pin.addEventListener('click', (e) => {
-        e.stopPropagation();
-        activeMapRestId = rest.id;
-        renderFullMapView();
-      });
-      pinsHost.appendChild(pin);
+      if (hasLeaflet) {
+        const icon = L.divIcon({
+          className: 'leaflet-div-pin',
+          html: createPinSvg(isAct),
+          iconSize: isAct ? [34, 34] : [27, 27],
+          iconAnchor: isAct ? [17, 32] : [13, 26]
+        });
+        const marker = L.marker([rest.lat, rest.lng], { icon }).addTo(fullPinsLayer);
+        marker.bindTooltip(`${rest.name} (${rest.province || 'ไทย'}) ★ ${rest.rating}`);
+        marker.on('click', () => {
+          activeMapRestId = rest.id;
+          renderFullMapView();
+        });
+      }
     });
 
     if (selected) {
-      updateRouteSvg(routePath, 800, 560, state.userLocation.x, state.userLocation.y, selected.mapX, selected.mapY);
-      const dist = calcDistanceKm(selected);
-      const driveMin = Math.max(3, Math.round(dist * 4.5));
-      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.name + ' ' + (selected.address || 'กรุงเทพฯ'))}`;
-
-      banner.innerHTML = `
-        <div style="display:flex;align-items:center;gap:12px">
-          <img src="${escapeHtml(selected.image)}" alt="${escapeHtml(selected.name)}" style="width:52px;height:52px;border-radius:11px;object-fit:cover" />
-          <div>
-            <div style="font-size:14.5px;font-weight:700">${escapeHtml(selected.name)}</div>
-            <div style="font-size:12px;color:var(--muted)">
-              เส้นทาง GPS จาก <strong>${escapeHtml(state.userLocation.name)}</strong> •
-              <strong style="color:var(--blue-gps)">${dist} กม.</strong> (ประมาณ ${driveMin} นาที)
-            </div>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn-cancel" id="bannerDetailBtn">ดูรีวิวและรายละเอียด</button>
-          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-nav-brown" style="text-decoration:none">นำทาง Google Maps ↗</a>
-        </div>
-      `;
-      const bImg = banner.querySelector('img');
-      bImg.addEventListener('error', () => handleImgError(bImg, selected.category));
-      banner.querySelector('#bannerDetailBtn').addEventListener('click', () => openDetailModal(selected.id));
+      drawRouteAndBanner(selected);
     }
   }
 
-  // ===== My Reviews View =====
+  // ===== My Reviews & Settings Views =====
   function renderMyReviewsView() {
     const revList = document.getElementById('myReviewsList');
     const favList = document.getElementById('myFavoritesList');
@@ -560,7 +867,7 @@
           <img src="${escapeHtml(rest.image)}" alt="${escapeHtml(rest.name)}" style="width:56px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0" />
           <div style="flex:1;min-width:0">
             <div style="font-size:13.5px;font-weight:700">${escapeHtml(rest.name)} ${rest.isUserAdded ? '<span class="tag-pill" style="margin-left:4px;font-size:10px">ร้านที่คุณเพิ่ม</span>' : ''}</div>
-            <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(rest.category)} • ★ ${Number(rest.rating).toFixed(1)} • ${calcDistanceKm(rest)} กม.</div>
+            <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(rest.province || 'ไทย')} • ${escapeHtml(rest.category)} • ★ ${Number(rest.rating).toFixed(1)} • ${calcDistanceKm(rest)} กม.</div>
           </div>
           <button type="button" class="btn-detail">ดูร้าน</button>
         `;
@@ -572,7 +879,6 @@
     }
   }
 
-  // ===== Settings View =====
   function renderSettingsView() {
     document.getElementById('settingUserName').value = state.settings.userName;
     document.getElementById('settingFavCat').value = state.settings.favCategory;
@@ -603,19 +909,20 @@
 
     document.getElementById('detailBadges').innerHTML = `
       <span class="tag-pill">${escapeHtml(rest.category)}</span>
+      <span class="tag-pill" style="background:var(--gold-soft)">📍 ${escapeHtml(rest.province || 'ไทย')}</span>
       <span class="tag-pill" style="background:var(--gold-soft)">★ ${Number(rest.rating).toFixed(1)} (${formatReviewCount(rest.reviewCount)})</span>
-      <span class="tag-pill" style="background:var(--bg-cream)">📍 ${dist} กม.</span>
+      <span class="tag-pill" style="background:var(--bg-cream)">🚗 ${dist} กม.</span>
       <span class="tag-pill" style="background:var(--bg-cream)">🕒 ${escapeHtml(rest.hours || '10:00 - 21:00 น.')}</span>
     `;
     document.getElementById('detailModalTitle').textContent = rest.name;
-    document.getElementById('detailAddress').textContent = `ที่ตั้ง: ${rest.address || 'กรุงเทพมหานคร'} • ราคาเฉลี่ย ${rest.priceRange || '฿฿'}`;
+    document.getElementById('detailAddress').textContent = `ที่ตั้ง: ${rest.address || 'ประเทศไทย'} • ราคาเฉลี่ย ${rest.priceRange || '฿฿'}`;
     document.getElementById('detailDesc').textContent = rest.description || 'ร้านอาหารบรรยากาศดี รสชาติอร่อยถูกปาก พร้อมให้บริการทุกวัน';
 
     const favBtn = document.getElementById('detailFavBtn');
     favBtn.textContent = isFav ? '💔 นำออกจากร้านโปรด' : '❤️ บันทึกร้านโปรด';
 
     document.getElementById('detailGoogleMapsLink').href =
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(rest.name + ' ' + (rest.address || 'กรุงเทพฯ'))}`;
+      `https://www.google.com/maps/dir/?api=1&origin=${state.userLocation.lat},${state.userLocation.lng}&destination=${rest.lat},${rest.lng}&travelmode=driving`;
 
     renderDetailReviews(rest);
     detailRatingValue = 5;
@@ -658,18 +965,15 @@
     modal.setAttribute('aria-hidden', 'true');
   }
 
-  // ===== Star Picker Helper =====
+  // ===== Star Picker & Image Dropzone =====
   function updateStarPickerUI(containerId, val) {
-    const buttons = document.querySelectorAll(`#${containerId} .star-pick-btn`);
-    buttons.forEach((btn) => {
-      const btnVal = Number(btn.dataset.val);
-      btn.classList.toggle('active', btnVal <= val);
+    document.querySelectorAll(`#${containerId} .star-pick-btn`).forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.val) <= val);
     });
   }
 
   function bindStarPicker(containerId, onSelect) {
-    const container = document.getElementById(containerId);
-    container.querySelectorAll('.star-pick-btn').forEach((btn) => {
+    document.querySelectorAll(`#${containerId} .star-pick-btn`).forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = Number(btn.dataset.val);
         updateStarPickerUI(containerId, val);
@@ -678,7 +982,6 @@
     });
   }
 
-  // ===== Image Upload Dropzone Helper =====
   function compressImageFile(file, callback) {
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -720,7 +1023,6 @@
     input.addEventListener('change', () => {
       if (input.files && input.files[0]) applyFile(input.files[0]);
     });
-
     dropzone.addEventListener('dragover', (e) => {
       e.preventDefault();
       dropzone.classList.add('dragover');
@@ -729,11 +1031,8 @@
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropzone.classList.remove('dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        applyFile(e.dataTransfer.files[0]);
-      }
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) applyFile(e.dataTransfer.files[0]);
     });
-
     removeBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -745,15 +1044,15 @@
     });
   }
 
-  // ===== Add Restaurant Logic =====
+  // ===== Add Restaurant =====
   function addNewRestaurant({ name, category, address, rating, imageUrl, coords }) {
     const cleanName = name.trim();
     const cleanCat = category || 'อาหารไทย';
-    const cleanAddress = address.trim() || 'กรุงเทพมหานคร';
+    const cleanAddress = address.trim() || 'ประเทศไทย';
     const finalRating = rating > 0 ? rating : 5;
 
-    const mapX = coords ? coords.x : Math.round(20 + Math.random() * 62);
-    const mapY = coords ? coords.y : Math.round(20 + Math.random() * 60);
+    const lat = coords ? coords.lat : Number((state.userLocation.lat + (Math.random() - 0.5) * 0.025).toFixed(5));
+    const lng = coords ? coords.lng : Number((state.userLocation.lng + (Math.random() - 0.5) * 0.025).toFixed(5));
 
     const newId = `rest-user-${Date.now()}`;
     const newRest = {
@@ -761,16 +1060,17 @@
       name: cleanName,
       category: cleanCat,
       tags: [cleanCat],
+      province: state.userLocation.name.split(' ')[0] || 'ไทย',
+      region: 'กรุงเทพฯ',
       rating: finalRating,
       reviewCount: 1,
-      distanceKm: 0.9,
       image: imageUrl || getImageFallbackForCategory(cleanCat),
       address: cleanAddress,
       hours: '10:00 - 21:00 น.',
       priceRange: '฿฿ (100 - 300 บาท)',
       description: `ร้านอาหารแนะนำโดย ${state.settings.userName} • หมวด${cleanCat}`,
-      mapX,
-      mapY,
+      lat,
+      lng,
       featuredWeekly: true,
       isUserAdded: true,
       reviews: [
@@ -778,12 +1078,11 @@
           author: state.settings.userName,
           rating: finalRating,
           date: 'เมื่อสักครู่',
-          text: `แนะนำร้าน ${cleanName} (${cleanCat}) ย่าน ${cleanAddress}`
+          text: `แนะนำร้าน ${cleanName} (${cleanCat}) • ${cleanAddress}`
         }
       ]
     };
 
-    newRest.distanceKm = calcDistanceKm(newRest);
     state.restaurants.unshift(newRest);
     state.myReviews.unshift({
       id: `myrev-${Date.now()}`,
@@ -796,39 +1095,73 @@
 
     activeMapRestId = newId;
     saveState();
-    updateReviewBadge();
     renderAll();
-    showToast(`เพิ่มร้าน "${cleanName}" สำเร็จแล้ว!`);
+    showToast(`เพิ่มร้าน "${cleanName}" บนแผนที่ GPS แล้ว!`);
   }
 
-  // ===== Location & GPS =====
+  // ===== Live GPS Tracking =====
   function updateLocationDisplay() {
     document.getElementById('currentLocationText').textContent = state.userLocation.name;
   }
 
-  function triggerRealGps() {
+  function stopLiveGpsWatch() {
+    if (gpsWatchId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+    }
+    const gpsBtn = document.getElementById('mapUseRealGpsBtn');
+    if (gpsBtn) gpsBtn.textContent = '📍 เปิด GPS เรียลไทม์';
+  }
+
+  function triggerRealGps(toggleWatch = false) {
     if (!navigator.geolocation) {
-      showToast('เบราว์เซอร์ไม่รองรับ GPS — ใช้ตำแหน่งจำลองกรุงเทพฯ แทน');
+      showToast('เบราว์เซอร์นี้ไม่รองรับ GPS — กรุณาเลือกจังหวัดจากตำแหน่งของคุณ');
       return;
     }
-    showToast('กำลังค้นหาตำแหน่ง GPS ปัจจุบัน...');
-    navigator.geolocation.getCurrentPosition(
-      () => {
-        state.userLocation = { name: 'GPS ปัจจุบันของคุณ', x: 44, y: 55 };
-        saveState();
-        updateLocationDisplay();
-        renderAll();
-        showToast('อัปเดตตำแหน่ง GPS เรียบร้อยแล้ว');
-      },
-      () => {
-        state.userLocation = { name: 'สยาม / ปทุมวัน (GPS)', x: 36, y: 63 };
-        saveState();
-        updateLocationDisplay();
-        renderAll();
-        showToast('ใช้ตำแหน่งย่านสยาม / ปทุมวัน (ไม่สามารถเข้าถึง GPS จริงได้)');
-      },
-      { timeout: 5000 }
-    );
+    if (toggleWatch && gpsWatchId !== null) {
+      stopLiveGpsWatch();
+      showToast('ปิดการติดตาม GPS เรียลไทม์แล้ว');
+      return;
+    }
+
+    showToast('🛰️ กำลังค้นหาพิกัด GPS จริงของคุณ...');
+    const onPos = (pos) => {
+      const lat = Number(pos.coords.latitude.toFixed(5));
+      const lng = Number(pos.coords.longitude.toFixed(5));
+      state.userLocation = {
+        name: `GPS จริง (${lat.toFixed(3)}, ${lng.toFixed(3)})`,
+        lat,
+        lng,
+        isDefault: false
+      };
+      saveState();
+      renderAll();
+      if (miniMap) miniMap.setView([lat, lng], 14);
+      if (fullMap) fullMap.setView([lat, lng], 14);
+    };
+
+    const onErr = () => {
+      stopLiveGpsWatch();
+      showToast('ไม่สามารถเข้าถึง GPS จริงได้ (กรุณาอนุญาตสิทธิ์ Location หรือเลือกจังหวัด)');
+    };
+
+    if (toggleWatch) {
+      gpsWatchId = navigator.geolocation.watchPosition(onPos, onErr, {
+        enableHighAccuracy: true,
+        maximumAge: 5000,
+        timeout: 8000
+      });
+      document.getElementById('mapUseRealGpsBtn').textContent = '🟢 กำลังติดตาม GPS (คลิกเพื่อหยุด)';
+    } else {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          onPos(pos);
+          showToast('อัปเดตพิกัด GPS จริงเรียบร้อยแล้ว!');
+        },
+        onErr,
+        { enableHighAccuracy: true, timeout: 7000 }
+      );
+    }
   }
 
   function renderAll() {
@@ -844,7 +1177,8 @@
 
   // ===== Event Bindings =====
   function bindEvents() {
-    // Sidebar nav
+    renderPresetLocations();
+
     document.querySelectorAll('.nav-item[data-view]').forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
@@ -870,7 +1204,6 @@
       document.getElementById('sidebar').classList.toggle('open');
     });
 
-    // Top search & Step 1 search
     const globalSearch = document.getElementById('globalSearchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const guideSearch = document.getElementById('guideSearchInput');
@@ -880,26 +1213,18 @@
       globalSearch.value = val;
       guideSearch.value = val;
       clearSearchBtn.classList.toggle('visible', val.length > 0);
-      if (jumpToSearch) {
-        switchView('search');
-      } else if (currentView === 'search') {
-        renderSearchView();
-      }
+      if (jumpToSearch) switchView('search');
+      else if (currentView === 'search') renderSearchView();
     }
 
-    globalSearch.addEventListener('input', (e) => {
-      applySearchQuery(e.target.value, false);
-    });
+    globalSearch.addEventListener('input', (e) => applySearchQuery(e.target.value, false));
     globalSearch.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
         applySearchQuery(globalSearch.value, true);
       }
     });
-
-    clearSearchBtn.addEventListener('click', () => {
-      applySearchQuery('', currentView === 'search');
-    });
+    clearSearchBtn.addEventListener('click', () => applySearchQuery('', currentView === 'search'));
 
     guideSearch.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -913,7 +1238,6 @@
       clearSearchBtn.classList.toggle('visible', e.target.value.length > 0);
     });
 
-    // Popovers
     const popovers = {
       locationPillBtn: 'locationPopover',
       notifBtn: 'notifPopover',
@@ -938,23 +1262,9 @@
       if (!e.target.closest('.header-actions')) closeAllPopovers();
     });
 
-    document.querySelectorAll('#districtOptions .popover-item').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.userLocation = {
-          name: btn.dataset.district,
-          x: Number(btn.dataset.x),
-          y: Number(btn.dataset.y)
-        };
-        saveState();
-        closeAllPopovers();
-        renderAll();
-        showToast(`เปลี่ยนตำแหน่งเป็น "${state.userLocation.name}"`);
-      });
-    });
-
     document.getElementById('detectGpsBtn').addEventListener('click', () => {
       closeAllPopovers();
-      triggerRealGps();
+      triggerRealGps(false);
     });
 
     document.getElementById('markReadBtn').addEventListener('click', () => {
@@ -983,7 +1293,6 @@
       });
     });
 
-    // Home CTA buttons
     document.getElementById('heroMapBtn').addEventListener('click', () => switchView('map'));
     document.getElementById('openFullMapBtn').addEventListener('click', () => switchView('map'));
     document.getElementById('seeAllRecommendedBtn').addEventListener('click', () => {
@@ -995,9 +1304,8 @@
       switchView('search');
     });
     document.getElementById('miniMapPopup').addEventListener('click', () => openDetailModal(activeMapRestId));
-    document.getElementById('miniRecenterBtn').addEventListener('click', triggerRealGps);
+    document.getElementById('miniRecenterBtn').addEventListener('click', () => triggerRealGps(false));
 
-    // Guide steps actions
     document.getElementById('guideSampleDetailBtn').addEventListener('click', () => openDetailModal('rest-1'));
     document.getElementById('guideNavigateBtn').addEventListener('click', () => {
       switchView('map');
@@ -1011,32 +1319,19 @@
       document.getElementById('homeRestName').focus();
     });
 
-    // Home Add Restaurant Panel
     const homePanel = document.getElementById('homeAddPanel');
-    document.getElementById('toggleHomeAddPanel').addEventListener('click', () => {
-      homePanel.classList.toggle('collapsed');
-    });
+    document.getElementById('toggleHomeAddPanel').addEventListener('click', () => homePanel.classList.toggle('collapsed'));
     document.getElementById('expandHomeAddBtn').addEventListener('click', () => {
       homePanel.classList.remove('collapsed');
       document.getElementById('homeRestName').focus();
     });
 
-    bindStarPicker('homeStarPicker', (val) => {
-      homeFormRating = val;
-    });
-    bindStarPicker('modalStarPicker', (val) => {
-      modalFormRating = val;
-    });
-    bindStarPicker('detailStarPicker', (val) => {
-      detailRatingValue = val;
-    });
+    bindStarPicker('homeStarPicker', (val) => { homeFormRating = val; });
+    bindStarPicker('modalStarPicker', (val) => { modalFormRating = val; });
+    bindStarPicker('detailStarPicker', (val) => { detailRatingValue = val; });
 
-    setupDropzone('homeDropzone', 'homePhotoInput', 'homePhotoPreview', 'homePhotoRemoveBtn', (url) => {
-      homeUploadedDataUrl = url;
-    });
-    setupDropzone('modalDropzone', 'modalPhotoInput', 'modalPhotoPreview', 'modalPhotoRemoveBtn', (url) => {
-      modalUploadedDataUrl = url;
-    });
+    setupDropzone('homeDropzone', 'homePhotoInput', 'homePhotoPreview', 'homePhotoRemoveBtn', (url) => { homeUploadedDataUrl = url; });
+    setupDropzone('modalDropzone', 'modalPhotoInput', 'modalPhotoPreview', 'modalPhotoRemoveBtn', (url) => { modalUploadedDataUrl = url; });
 
     function resetHomeForm() {
       document.getElementById('homeAddForm').reset();
@@ -1066,7 +1361,6 @@
       resetHomeForm();
     });
 
-    // Pick location on Full Map
     document.getElementById('pickOnMapBtn').addEventListener('click', () => {
       isMapPickMode = true;
       switchView('map');
@@ -1079,30 +1373,21 @@
       if (isMapPickMode) showToast('คลิกจุดบนแผนที่เพื่อปักหมุดตำแหน่งร้านใหม่');
     });
 
-    document.getElementById('fullMapStage').addEventListener('click', (e) => {
-      if (!isMapPickMode || e.target.closest('.map-pin') || e.target.closest('.map-route-banner')) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = Math.max(8, Math.min(92, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-      const y = Math.max(10, Math.min(82, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
-      pickedCoordsForHome = { x, y };
-      isMapPickMode = false;
-      switchView('home');
-      const addrInput = document.getElementById('homeRestAddress');
-      if (!addrInput.value.trim()) {
-        addrInput.value = `ปักหมุดพิกัดแผนที่ (${x}%, ${y}%) ย่าน${state.userLocation.name}`;
-      }
-      document.getElementById('homeAddPanel').classList.remove('collapsed');
-      document.getElementById('homeRestName').focus();
-      showToast('บันทึกหมุดพิกัดจากแผนที่แล้ว กรอกข้อมูลร้านต่อได้เลย');
+    document.getElementById('mapUseRealGpsBtn').addEventListener('click', () => triggerRealGps(true));
+    document.getElementById('mapShowThailandBtn').addEventListener('click', () => {
+      activeMapRegion = 'ทั่วประเทศ';
+      activeMapFilter = 'ทั้งหมด';
+      renderFullMapView();
+      if (fullMap) fullMap.fitBounds([[5.8, 97.4], [20.4, 105.5]]);
+      showToast('แสดงร้านอาหารทั่วประเทศไทยบนแผนที่');
+    });
+    document.getElementById('closeGpsStepsBtn').addEventListener('click', () => {
+      document.getElementById('gpsStepsCard').style.display = 'none';
     });
 
-    document.getElementById('mapUseRealGpsBtn').addEventListener('click', triggerRealGps);
-
-    // Search view controls
     document.getElementById('searchSortSelect').addEventListener('change', renderSearchView);
     document.getElementById('searchViewAddBtn').addEventListener('click', openAddModal);
 
-    // Modal Add Restaurant
     const addModal = document.getElementById('addModal');
     function openAddModal() {
       modalFormRating = 5;
@@ -1116,9 +1401,7 @@
     }
     document.getElementById('closeAddModal').addEventListener('click', closeAddModal);
     document.getElementById('cancelAddModal').addEventListener('click', closeAddModal);
-    addModal.addEventListener('click', (e) => {
-      if (e.target === addModal) closeAddModal();
-    });
+    addModal.addEventListener('click', (e) => { if (e.target === addModal) closeAddModal(); });
 
     document.getElementById('modalAddForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1136,12 +1419,9 @@
       closeAddModal();
     });
 
-    // Detail Modal controls
     const detailModal = document.getElementById('detailModal');
     document.getElementById('closeDetailModal').addEventListener('click', closeDetailModal);
-    detailModal.addEventListener('click', (e) => {
-      if (e.target === detailModal) closeDetailModal();
-    });
+    detailModal.addEventListener('click', (e) => { if (e.target === detailModal) closeDetailModal(); });
 
     document.getElementById('detailFavBtn').addEventListener('click', () => {
       if (!detailOpenRestId) return;
@@ -1153,9 +1433,11 @@
     document.getElementById('detailNavigateBtn').addEventListener('click', () => {
       if (!detailOpenRestId) return;
       activeMapRestId = detailOpenRestId;
+      activeMapRegion = 'ทั่วประเทศ';
+      activeMapFilter = 'ทั้งหมด';
       closeDetailModal();
       switchView('map');
-      showToast('เริ่มนำทาง GPS ไปยังร้านที่คุณเลือกแล้ว');
+      showToast('กำลังคำนวณเส้นทาง GPS...');
     });
 
     document.getElementById('detailReviewForm').addEventListener('submit', (e) => {
@@ -1167,16 +1449,13 @@
       const rest = state.restaurants.find((r) => r.id === detailOpenRestId);
       if (!rest) return;
 
-      const newRev = {
+      rest.reviews = rest.reviews || [];
+      rest.reviews.unshift({
         author: state.settings.userName,
         rating: detailRatingValue,
         date: 'เมื่อสักครู่',
         text
-      };
-
-      rest.reviews = rest.reviews || [];
-      rest.reviews.unshift(newRev);
-      // Update weighted rating smoothly
+      });
       const prevTotal = rest.rating * rest.reviewCount;
       rest.reviewCount += 1;
       rest.rating = Number(((prevTotal + detailRatingValue) / rest.reviewCount).toFixed(1));
@@ -1196,7 +1475,6 @@
       showToast('ขอบคุณสำหรับรีวิว! บันทึกคะแนนของคุณแล้ว');
     });
 
-    // Settings controls
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       state.settings.userName = document.getElementById('settingUserName').value.trim() || 'คุณนักชิม (Foodie)';
       state.settings.favCategory = document.getElementById('settingFavCat').value;
@@ -1209,6 +1487,8 @@
 
     document.getElementById('resetDemoBtn').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY);
+      stopLiveGpsWatch();
+      stopDriveSimulation();
       state = getDefaultState();
       activeMapRestId = 'rest-4';
       renderAll();
@@ -1217,7 +1497,6 @@
     });
   }
 
-  // Initialize
   bindEvents();
   renderAll();
 })();
